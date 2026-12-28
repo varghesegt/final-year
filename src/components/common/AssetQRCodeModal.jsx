@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { QrCode, Printer, X, Factory } from 'lucide-react';
 
 function buildMatrix(seedStr) {
@@ -22,31 +23,25 @@ function buildMatrix(seedStr) {
 }
 
 export function AssetQRCodeModal({ machine, onClose }) {
+  useEffect(() => {
+    if (!machine) return undefined;
+    const handleKey = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [machine, onClose]);
+
   if (!machine) return null;
 
   const qrUrl = `${window.location.origin}${window.location.pathname}#/digital-twin/${machine.id}`;
   const dataCells = buildMatrix(qrUrl);
 
   return (
-    <div style={{
-      position: 'fixed', inset: 0, zIndex: 9999,
-      background: 'rgba(17, 24, 39, 0.45)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
-    }}>
-      <div style={{
-        background: 'var(--bg-primary)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-xl)',
-        maxWidth: '420px', width: '100%',
-        boxShadow: 'var(--shadow-xl)',
-        overflow: 'hidden'
-      }}>
-        <div style={{
-          padding: '14px 20px',
-          borderBottom: '1px solid var(--border-subtle)',
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-          background: 'var(--bg-tertiary)'
-        }}>
+    <div
+      className="modal-overlay"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div className="modal-dialog modal-dialog--narrow">
+        <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <QrCode size={16} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
             <span style={{ fontWeight: 600, fontSize: '13px', color: 'var(--text-primary)' }}>
@@ -55,7 +50,7 @@ export function AssetQRCodeModal({ machine, onClose }) {
           </div>
           <button
             onClick={onClose}
-            style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex' }}
+            className="modal-close-btn"
             aria-label="Close modal"
           >
             <X size={16} strokeWidth={1.75} />

@@ -63,7 +63,9 @@ export function WhatIfSimulator({
             Operating Impact Simulator ({machineName})
           </div>
           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-            Test how speed, load, ambient heat, and oil quality affect expected equipment life.
+            {projection.physicsModel || (isStaticAsset
+              ? 'IEEE C57.91 Arrhenius insulation aging with Monte Carlo uncertainty bounds.'
+              : 'Archard wear + ISO 281 L10h bearing life with Monte Carlo uncertainty bounds.')}
           </div>
         </div>
 
@@ -203,6 +205,13 @@ export function WhatIfSimulator({
           }}>
             <strong style={{ color: 'var(--text-primary)' }}>Summary: </strong>
             {projection.assessment}
+            {projection.monteCarlo && (
+              <div className="tabular-nums" style={{ marginTop: '6px', fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
+                Monte Carlo (N={projection.monteCarlo.trials}): mean {projection.monteCarlo.meanDays}d · σ={projection.monteCarlo.stdDevDays}d · P10={projection.monteCarlo.p10Days}d · P50={projection.monteCarlo.p50Days}d · P90={projection.monteCarlo.p90Days}d
+                {projection.arrheniusAgingFactor != null ? ` · F_AA=${projection.arrheniusAgingFactor}×` : ''}
+                {projection.archardWearMm3PerHr != null ? ` · V̇=${projection.archardWearMm3PerHr} mm³/h` : ''}
+              </div>
+            )}
           </div>
         </div>
       </div>

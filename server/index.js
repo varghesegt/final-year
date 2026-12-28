@@ -24,6 +24,12 @@ import {
   buildOpcUaTags,
   buildMqttPacket,
 } from './engine/analyticsEngine.js';
+import {
+  listCwruSegments,
+  analyzeCwruSegmentById,
+  analyzeVibrationSegment,
+  getCwruValidationReport,
+} from './engine/cwruService.js';
 
 initDatabase();
 
@@ -219,9 +225,33 @@ function createWorkOrderForMachine(machineId, customId = null) {
 
 // ── Live Telemetry Broker & Simulation State ─────────────────────────
 const liveTelemetryCache = {};
+const liveStreamBuffer = {};
 const mqttPacketBuffer = [];
 let totalPacketCount = 1284;
 const sseClients = new Set();
+
+function pushLiveSample(machineId, sample) {
+  if (!sample) return;
+  if (!liveStreamBuffer[machineId]) liveStreamBuffer[machineId] = [];
+  const buf = liveStreamBuffer[machineId];
+  buf.push(sample);
+  if (buf.length > 30) buf.shift();
+}
+
+function seedInitialStreamBuffers() {
+  const machines = getAllMachines();
+  const now = Date.now();
+  for (const m of machines) {
+    liveStreamBuffer[m.id] = [];
+    for (let k = 24; k >= 1; k--) {
+      const tel = generateMachineTelemetry(m);
+      const tStr = new Date(now - k * 1200).toLocaleTimeString('en-US', {
+        hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+      pushLiveSample(m.id, { ...tel.liveSample, ts: tStr });
+    }
+  }
+}
 
 let simInterval = null;
 let activeSimulation = { active: false, machineId: null, progress: 0 };
@@ -250,6 +280,7 @@ function tickTelemetryBroker() {
   const machinesWithTelemetry = machines.map(m => {
     const telemetry = generateMachineTelemetry(m);
     liveTelemetryCache[m.id] = telemetry;
+    pushLiveSample(m.id, telemetry.liveSample);
     return { machine: m, telemetry };
   });
 
@@ -260,20 +291,25 @@ function tickTelemetryBroker() {
     if (mqttPacketBuffer.length > 40) mqttPacketBuffer.pop();
     totalPacketCount += 1;
 
-    broadcastSseEvent('telemetry', {
-      timestamp: new Date().toISOString(),
-      summary: getFactorySummary(),
-      machines: Object.fromEntries(machines.map(m => [m.id, m])),
-      telemetryByMachine: liveTelemetryCache,
-      latestPacket: pkt,
-      packetCount: totalPacketCount,
-      opcuaTags: buildOpcUaTags(machinesWithTelemetry),
-      simulation: activeSimulation,
-    });
+    // Skip expensive JSON serialization & OPC-UA tag synthesis when no SSE clients are connected
+    if (sseClients.size > 0) {
+      broadcastSseEvent('telemetry', {
+        timestamp: new Date().toISOString(),
+        summary: getFactorySummary(),
+        machines: Object.fromEntries(machines.map(m => [m.id, m])),
+        telemetryByMachine: liveTelemetryCache,
+        liveSamplesByMachine: liveStreamBuffer,
+        latestPacket: pkt,
+        packetCount: totalPacketCount,
+        opcuaTags: buildOpcUaTags(machinesWithTelemetry),
+        simulation: activeSimulation,
+      });
+    }
   }
 }
 
-// Prime cache immediately and run broker tick every 1200ms
+// Seed initial 24-tick buffer, prime cache immediately, and run broker tick every 1200ms
+seedInitialStreamBuffers();
 tickTelemetryBroker();
 setInterval(tickTelemetryBroker, 1200);
 
@@ -320,7 +356,7 @@ app.get('/api/machines/:id', (req, res) => {
   if (!machine) return res.status(404).json({ error: `Machine ${req.params.id} not found` });
   const telemetry = liveTelemetryCache[machine.id] || generateMachineTelemetry(machine);
   const prediction = computePrediction(machine, telemetry);
-  res.json({ machine, telemetry, prediction });
+  res.json({ machine, telemetry, prediction, liveSamples: liveStreamBuffer[machine.id] || [] });
 });
 
 app.get('/api/telemetry/:id', (req, res) => {
@@ -342,7 +378,7 @@ app.get('/api/telemetry/:id', (req, res) => {
     .all(machine.id, days + 1)
     .reverse();
 
-  res.json({ machine, telemetry, history });
+  res.json({ machine, telemetry, history, liveSamples: liveStreamBuffer[machine.id] || [] });
 });
 
 app.get('/api/stream', (req, res) => {
@@ -363,6 +399,7 @@ app.get('/api/stream', (req, res) => {
     summary: getFactorySummary(),
     machines: Object.fromEntries(machines.map(m => [m.id, m])),
     telemetryByMachine: liveTelemetryCache,
+    liveSamplesByMachine: liveStreamBuffer,
     latestPacket: mqttPacketBuffer[0] || null,
     packetCount: totalPacketCount,
     opcuaTags: buildOpcUaTags(machinesWithTelemetry),
@@ -419,6 +456,36 @@ app.get('/api/analytics/curves/:id', (req, res) => {
   if (!machine) return res.status(404).json({ error: `Machine ${req.params.id} not found` });
   const telemetry = liveTelemetryCache[machine.id] || generateMachineTelemetry(machine);
   res.json(computeCurvesAnalysis(machine, telemetry));
+});
+
+// ── Real CWRU Bearing Benchmark Dataset & Live DSP Endpoints ─────────
+app.get('/api/cwru/segments', (_req, res) => {
+  res.json({
+    source: 'Case Western Reserve University (CWRU) Bearing Data Center',
+    reference: 'Smith & Randall (2015), MSSP 64-65, 100-131',
+    segments: listCwruSegments(),
+  });
+});
+
+app.get('/api/cwru/analyze/:id', (req, res) => {
+  const result = analyzeCwruSegmentById(req.params.id);
+  if (!result) return res.status(404).json({ error: `CWRU segment ${req.params.id} not found` });
+  res.json(result);
+});
+
+app.post('/api/cwru/analyze-custom', (req, res) => {
+  const { samplesG, sampleRateHz = 12000, rpm = 1772, bearingGeometry = {} } = req.body || {};
+  if (!Array.isArray(samplesG) || samplesG.length < 64) {
+    return res.status(400).json({ error: 'samplesG array with at least 64 numeric samples is required' });
+  }
+  const result = analyzeVibrationSegment(samplesG, Number(sampleRateHz), Number(rpm), bearingGeometry);
+  res.json({ source: 'Custom Uploaded Waveform', ...result });
+});
+
+app.get('/api/validation/cwru', (_req, res) => {
+  const report = getCwruValidationReport();
+  if (!report) return res.status(404).json({ error: 'CWRU validation results not generated yet' });
+  res.json(report);
 });
 
 function summarizeWorkOrders(orders) {
@@ -537,8 +604,9 @@ app.post('/api/work-orders/:id/signoff', (req, res) => {
   });
 });
 
-app.get('/api/reliability', (_req, res) => {
+app.get('/api/reliability', (req, res) => {
   const machines = getAllMachines();
+  const days = req.query.days ? Math.min(91, Math.max(7, Number(req.query.days) || 30)) : 91;
   const metrics = {};
   const historyByMachine = {};
   const histStmt = db.prepare(`
@@ -546,12 +614,13 @@ app.get('/api/reliability', (_req, res) => {
            pressure, efficiency, activePowerKw, health
     FROM telemetry_history
     WHERE machineId = ?
-    ORDER BY date ASC
+    ORDER BY date DESC
+    LIMIT ?
   `);
 
   for (const m of machines) {
     metrics[m.id] = computeReliability(m);
-    historyByMachine[m.id] = histStmt.all(m.id);
+    historyByMachine[m.id] = histStmt.all(m.id, days).reverse();
   }
   const allMetrics = Object.values(metrics);
   const summary = {

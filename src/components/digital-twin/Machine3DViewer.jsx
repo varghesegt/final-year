@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { loadCachedGltf, disposeSceneTransientResources } from './gltfCache';
 import {
   Layers, RotateCcw, Flame, Box, ShieldCheck,
   Eye, RefreshCw, ZoomIn, Info, Crosshair, Thermometer
@@ -435,6 +435,7 @@ export function Machine3DViewer({ machine, sensors, health = 85, isSimulation = 
     const animObjects = {};
 
     // ── Load Real GLB or High-Profile Parametric PBR CAD ──────────────
+    let cancelModelLoad = () => {};
     const isCustomHighProfile = machineId === 'CONV-401' || machineId === 'XFMR-302';
     if (isCustomHighProfile) {
       setLoadingModel(false);
@@ -466,15 +467,14 @@ export function Machine3DViewer({ machine, sensors, health = 85, isSimulation = 
       setInspectionTarget(machineId === 'CONV-401' ? '5.5 kW Helical-Bevel Gearmotor & Drive' : 'ABB 1000kVA Core & 11kV Bushings');
     } else {
     setLoadingModel(true);
-    const loader = new GLTFLoader();
     const glbPath = `${import.meta.env.BASE_URL}models/${machineId}.glb`;
 
-    loader.load(
+    cancelModelLoad = loadCachedGltf(
       glbPath,
-      (gltf) => {
+      (loadedScene) => {
         setLoadingModel(false);
         setModelTypeLoaded('glb');
-        glbLoadedMesh = gltf.scene;
+        glbLoadedMesh = loadedScene;
 
         // Auto-scale and center the loaded CAD model
         const bbox = new THREE.Box3().setFromObject(glbLoadedMesh);
@@ -589,7 +589,6 @@ export function Machine3DViewer({ machine, sensors, health = 85, isSimulation = 
           meshesRef.current.zoneHighlights = zoneHighlights;
         }
       },
-      undefined,
       () => {
         setLoadingModel(false);
         setModelTypeLoaded('procedural');
@@ -1176,10 +1175,16 @@ export function Machine3DViewer({ machine, sensors, health = 85, isSimulation = 
 
     return () => {
       if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
+      cancelModelLoad();
       resizeObserver.disconnect();
       domEl.removeEventListener('click', handleCanvasClick);
       domEl.removeEventListener('mousemove', handlePointerMove);
       domEl.removeEventListener('mouseleave', handlePointerLeave);
+      if (meshesRef.current.thermalShaderMat) {
+        meshesRef.current.thermalShaderMat.dispose?.();
+        meshesRef.current.thermalShaderMat = null;
+      }
+      disposeSceneTransientResources(scene);
       controls.dispose();
       pmremGenerator.dispose();
       roomEnv.dispose?.();
@@ -1267,18 +1272,17 @@ export function Machine3DViewer({ machine, sensors, health = 85, isSimulation = 
       width: '100%',
       borderRadius: 'var(--radius-lg)',
       overflow: 'hidden',
-      background: 'linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)',
-      border: '1px solid var(--border-subtle)',
-      boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.04)'
+      background: '#f8fafc',
+      border: '1px solid var(--border-subtle)'
     }}>
-      {/* 3D Canvas Mount (Spacious 480px) */}
-      <div ref={mountRef} style={{ width: '100%', height: '480px', cursor: shadingMode === 'thermal' ? 'crosshair' : 'grab' }} />
+      {/* 3D Canvas Mount */}
+      <div ref={mountRef} style={{ width: '100%', height: '530px', cursor: shadingMode === 'thermal' ? 'crosshair' : 'grab' }} />
 
       {/* Loading Overlay */}
       {loadingModel && (
         <div style={{
           position: 'absolute', inset: 0,
-          background: 'rgba(255,255,255,0.75)', backdropFilter: 'blur(6px)',
+          background: 'rgba(248, 250, 252, 0.9)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           gap: '8px', fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)', zIndex: 20
         }}>
@@ -1291,11 +1295,11 @@ export function Machine3DViewer({ machine, sensors, health = 85, isSimulation = 
       {shadingMode === 'thermal' && (
         <div style={{
           position: 'absolute', top: '56px', left: '16px',
-          background: 'rgba(15, 23, 42, 0.90)', backdropFilter: 'blur(10px)',
-          border: '1px solid rgba(255, 255, 255, 0.15)',
+          background: 'rgba(17, 24, 39, 0.94)',
+          border: '1px solid #334155',
           borderRadius: 'var(--radius-md)', padding: '10px 12px',
           display: 'flex', alignItems: 'center', gap: '10px', zIndex: 10,
-          boxShadow: '0 4px 16px rgba(0,0,0,0.2)'
+          boxShadow: 'var(--shadow-md)'
         }}>
           <div style={{
             width: '12px', height: '180px', borderRadius: '4px',
@@ -1325,10 +1329,10 @@ export function Machine3DViewer({ machine, sensors, health = 85, isSimulation = 
           position: 'absolute',
           top: Math.min(370, Math.max(12, hoverProbe.screenY - 70)),
           left: Math.min(mountRef.current?.clientWidth ? mountRef.current.clientWidth - 260 : 500, Math.max(12, hoverProbe.screenX + 15)),
-          background: 'rgba(15, 23, 42, 0.95)', backdropFilter: 'blur(10px)',
-          border: `1.5px solid ${hoverProbe.temp > 70 ? 'var(--status-critical)' : hoverProbe.temp > 55 ? 'var(--status-warning)' : 'var(--accent-cyan)'}`,
+          background: 'rgba(17, 24, 39, 0.96)',
+          border: `1px solid ${hoverProbe.temp > 70 ? 'var(--status-critical)' : hoverProbe.temp > 55 ? 'var(--status-warning)' : '#38bdf8'}`,
           borderRadius: 'var(--radius-md)', padding: '8px 12px',
-          pointerEvents: 'none', zIndex: 30, boxShadow: '0 8px 24px rgba(0,0,0,0.3)',
+          pointerEvents: 'none', zIndex: 30, boxShadow: 'var(--shadow-lg)',
           color: '#ffffff'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', fontWeight: 800 }}>
@@ -1347,124 +1351,125 @@ export function Machine3DViewer({ machine, sensors, health = 85, isSimulation = 
         </div>
       )}
 
-      {/* 3D Top-Right Toolbar Controls */}
+      {/* Unified Top HUD Row (Prevents collision in split viewports) */}
       <div style={{
-        position: 'absolute', top: '12px', right: '12px',
-        display: 'flex', alignItems: 'center', gap: '8px', zIndex: 11,
-        maxWidth: 'calc(100% - 24px)', flexWrap: 'wrap', justifyContent: 'flex-end'
+        position: 'absolute', top: '12px', left: '12px', right: '12px',
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        gap: '8px', flexWrap: 'wrap', zIndex: 11, pointerEvents: 'none'
       }}>
-        {/* Shading Mode Toggle */}
-        <div className="segmented-control" style={{ background: 'rgba(255,255,255,0.94)', backdropFilter: 'blur(8px)' }}>
-          <button
-            onClick={() => setShadingMode('cad')}
-            className={`segmented-control__btn ${shadingMode === 'cad' ? 'segmented-control__btn--active' : ''}`}
-          >
-            <Box size={13} strokeWidth={1.75} />
-            <span>PBR CAD</span>
-          </button>
-
-          <button
-            onClick={() => setShadingMode('thermal')}
-            className={`segmented-control__btn ${shadingMode === 'thermal' ? 'segmented-control__btn--active' : ''}`}
-          >
-            <Flame size={13} strokeWidth={1.75} />
-            <span>Thermal</span>
-          </button>
-
-          <button
-            onClick={() => setShadingMode('exploded')}
-            className={`segmented-control__btn ${shadingMode === 'exploded' ? 'segmented-control__btn--active' : ''}`}
-          >
-            <Layers size={13} strokeWidth={1.75} />
-            <span>Exploded</span>
-          </button>
+        {/* Model Asset Source Badge */}
+        <div className="viewer-source-badge" style={{
+          padding: '5px 10px', borderRadius: 'var(--radius-md)',
+          background: 'rgba(255, 255, 255, 0.96)',
+          border: '1px solid var(--border-subtle)',
+          fontSize: '11px', fontWeight: 600, color: 'var(--text-secondary)',
+          display: 'flex', alignItems: 'center', gap: '6px',
+          boxShadow: 'var(--shadow-sm)', pointerEvents: 'auto'
+        }}>
+          <span style={{
+            width: 7, height: 7, borderRadius: '50%',
+            background: modelTypeLoaded === 'glb' ? 'var(--status-healthy)' : 'var(--accent-blue)'
+          }} />
+          <span>{modelTypeLoaded === 'glb' ? `${machineId}.glb` : 'PBR Parametric'}</span>
+          <span style={{ color: 'var(--text-muted)' }}>·</span>
+          <span style={{ color: 'var(--text-muted)', fontSize: '10px', fontWeight: 500 }}>
+            {shadingMode === 'thermal' ? 'Hover thermal probe' : '360° Orbit'}
+          </span>
         </div>
 
-        {/* Reset Camera Button */}
-        <button
-          onClick={() => {
-            if (controlsRef.current && cameraRef.current) {
-              controlsRef.current.reset();
-              if (machineId === 'CNC-001' || machineType.includes('Milling') || machineType.includes('CNC')) {
-                controlsRef.current.target.set(0, 0.35, 0);
-                cameraRef.current.position.set(3.4, 2.2, 7.8);
-                cameraRef.current.lookAt(0, 0.35, 0);
-              } else if (machineId === 'ROB-001' || machineType.includes('Robot')) {
-                controlsRef.current.target.set(0, 0.2, 0);
-                cameraRef.current.position.set(4.5, 3.0, 6.8);
-                cameraRef.current.lookAt(0, 0.2, 0);
-              } else if (machineId === 'P-101' || machineType.includes('Pump')) {
-                controlsRef.current.target.set(0, -0.6, 0);
-                cameraRef.current.position.set(4.8, 2.2, 5.2);
-                cameraRef.current.lookAt(0, -0.6, 0);
-              } else if (machineId === 'COMP-201' || machineType.includes('Compressor')) {
-                controlsRef.current.target.set(0, 0.15, 0);
-                cameraRef.current.position.set(0, 1.4, 6.8);
-                cameraRef.current.lookAt(0, 0.15, 0);
-              } else if (machineId === 'CONV-401' || machineType.includes('Conveyor')) {
-                controlsRef.current.target.set(0, -1.0, 0);
-                cameraRef.current.position.set(4.8, 2.8, 5.4);
-                cameraRef.current.lookAt(0, -1.0, 0);
-              } else if (machineId === 'XFMR-302' || machineType.includes('Transformer')) {
-                controlsRef.current.target.set(0, -0.5, 0);
-                cameraRef.current.position.set(4.8, 2.4, 5.4);
-                cameraRef.current.lookAt(0, -0.5, 0);
-              } else {
-                cameraRef.current.position.set(0, 3.5, 10);
-                cameraRef.current.lookAt(0, 0, 0);
-              }
-              controlsRef.current.update();
-            }
-          }}
-          style={{
-            padding: '8px 10px', borderRadius: 'var(--radius-md)',
-            background: 'rgba(255, 255, 255, 0.92)', backdropFilter: 'blur(10px)',
-            border: '1px solid var(--border-default)',
-            color: 'var(--text-primary)', cursor: 'pointer', boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center'
-          }}
-          title="Reset 360° Camera View"
-        >
-          <RotateCcw size={14} />
-        </button>
-      </div>
+        {/* Right Toolbar Controls */}
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: '6px',
+          flexWrap: 'wrap', justifyContent: 'flex-end', pointerEvents: 'auto'
+        }}>
+          <div className="segmented-control" style={{ background: 'rgba(255, 255, 255, 0.96)' }}>
+            <button
+              onClick={() => setShadingMode('cad')}
+              className={`segmented-control__btn ${shadingMode === 'cad' ? 'segmented-control__btn--active' : ''}`}
+            >
+              <Box size={13} strokeWidth={1.75} />
+              <span>PBR CAD</span>
+            </button>
 
-      {/* Model Asset Source Badge (Top Left) */}
-      <div className="viewer-source-badge" style={{
-        position: 'absolute', top: '12px', left: '12px',
-        padding: '5px 12px', borderRadius: 'var(--radius-md)',
-        background: 'rgba(255,255,255,0.92)', backdropFilter: 'blur(10px)',
-        border: '1px solid var(--border-subtle)',
-        fontSize: '11px', fontWeight: 600, color: 'var(--text-secondary)',
-        display: 'flex', alignItems: 'center', gap: '8px', zIndex: 10,
-        boxShadow: '0 2px 6px rgba(0,0,0,0.04)'
-      }}>
-        <span style={{
-          width: 7, height: 7, borderRadius: '50%',
-          background: modelTypeLoaded === 'glb' ? 'var(--status-healthy)' : 'var(--accent-blue)',
-          boxShadow: modelTypeLoaded === 'glb' ? '0 0 6px rgba(5, 150, 105, 0.6)' : 'none'
-        }} />
-        <span>Source: {modelTypeLoaded === 'glb' ? `Industrial GLB (${machineId}.glb)` : modelTypeLoaded === 'parametric' ? 'High-Detail PBR CAD' : 'Parametric CAD'}</span>
-        <span style={{ color: 'var(--text-muted)' }}>•</span>
-        <span style={{ color: 'var(--text-muted)', fontSize: '10px' }}>
-          {shadingMode === 'thermal' ? 'Hover surface to probe local temperature' : 'Orbit & Drag to rotate 360°'}
-        </span>
+            <button
+              onClick={() => setShadingMode('thermal')}
+              className={`segmented-control__btn ${shadingMode === 'thermal' ? 'segmented-control__btn--active' : ''}`}
+            >
+              <Flame size={13} strokeWidth={1.75} />
+              <span>Thermal</span>
+            </button>
+
+            <button
+              onClick={() => setShadingMode('exploded')}
+              className={`segmented-control__btn ${shadingMode === 'exploded' ? 'segmented-control__btn--active' : ''}`}
+            >
+              <Layers size={13} strokeWidth={1.75} />
+              <span>Exploded</span>
+            </button>
+          </div>
+
+          <button
+            onClick={() => {
+              if (controlsRef.current && cameraRef.current) {
+                controlsRef.current.reset();
+                if (machineId === 'CNC-001' || machineType.includes('Milling') || machineType.includes('CNC')) {
+                  controlsRef.current.target.set(0, 0.35, 0);
+                  cameraRef.current.position.set(3.4, 2.2, 7.8);
+                  cameraRef.current.lookAt(0, 0.35, 0);
+                } else if (machineId === 'ROB-001' || machineType.includes('Robot')) {
+                  controlsRef.current.target.set(0, 0.2, 0);
+                  cameraRef.current.position.set(4.5, 3.0, 6.8);
+                  cameraRef.current.lookAt(0, 0.2, 0);
+                } else if (machineId === 'P-101' || machineType.includes('Pump')) {
+                  controlsRef.current.target.set(0, -0.6, 0);
+                  cameraRef.current.position.set(4.8, 2.2, 5.2);
+                  cameraRef.current.lookAt(0, -0.6, 0);
+                } else if (machineId === 'COMP-201' || machineType.includes('Compressor')) {
+                  controlsRef.current.target.set(0, 0.15, 0);
+                  cameraRef.current.position.set(0, 1.4, 6.8);
+                  cameraRef.current.lookAt(0, 0.15, 0);
+                } else if (machineId === 'CONV-401' || machineType.includes('Conveyor')) {
+                  controlsRef.current.target.set(0, -1.0, 0);
+                  cameraRef.current.position.set(4.8, 2.8, 5.4);
+                  cameraRef.current.lookAt(0, -1.0, 0);
+                } else if (machineId === 'XFMR-302' || machineType.includes('Transformer')) {
+                  controlsRef.current.target.set(0, -0.5, 0);
+                  cameraRef.current.position.set(4.8, 2.4, 5.4);
+                  cameraRef.current.lookAt(0, -0.5, 0);
+                } else {
+                  cameraRef.current.position.set(0, 3.5, 10);
+                  cameraRef.current.lookAt(0, 0, 0);
+                }
+                controlsRef.current.update();
+              }
+            }}
+            style={{
+              padding: '7px 9px', borderRadius: 'var(--radius-md)',
+              background: 'rgba(255, 255, 255, 0.96)',
+              border: '1px solid var(--border-subtle)',
+              color: 'var(--text-primary)', cursor: 'pointer', boxShadow: 'var(--shadow-sm)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center'
+            }}
+            title="Reset 360° Camera View"
+          >
+            <RotateCcw size={14} />
+          </button>
+        </div>
       </div>
 
       {/* Dynamic Raycast Part Inspection Overlay (Bottom Floating Dock) */}
       <div style={{
         position: 'absolute', bottom: '12px', left: '12px', right: '12px',
         padding: '9px 16px', borderRadius: 'var(--radius-md)',
-        background: 'rgba(255, 255, 255, 0.94)', backdropFilter: 'blur(12px)',
+        background: 'rgba(255, 255, 255, 0.96)',
         border: `1px solid ${health < 55 ? 'var(--status-critical)' : 'var(--border-subtle)'}`,
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        flexWrap: 'wrap', gap: '10px', zIndex: 10, boxShadow: '0 4px 16px rgba(0,0,0,0.06)'
+        flexWrap: 'wrap', gap: '10px', zIndex: 10, boxShadow: 'var(--shadow-sm)'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <div style={{
             width: '8px', height: '8px', borderRadius: '50%',
-            background: health < 55 ? 'var(--status-critical)' : health < 80 ? 'var(--status-warning)' : 'var(--status-healthy)',
-            boxShadow: `0 0 8px ${health < 55 ? 'var(--status-critical)' : 'var(--status-healthy)'}`
+            background: health < 55 ? 'var(--status-critical)' : health < 80 ? 'var(--status-warning)' : 'var(--status-healthy)'
           }} />
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px', flexWrap: 'wrap' }}>
             <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>Inspection Focus:</span>

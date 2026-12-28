@@ -23,12 +23,32 @@ export function PumpSCADAView({ sensors, machine }) {
   const pressVal = sensors?.pressure?.value ?? 4.22;
   const suctionPress = (pressVal * 0.34).toFixed(2);
   const rpmVal = sensors?.rpm?.value ?? 2950;
-  const tempVal = sensors?.temperature?.value ?? 54.2;
+  const tempVal = sensors?.bearingDE?.value ?? sensors?.temperature?.value ?? 54.2;
   const vibVal = sensors?.vibration?.value ?? 1.48;
   const npshMargin = sensors?.npshMargin?.value ?? 1.4;
   const effVal = sensors?.efficiency?.value ?? 78.4;
-  const powerVal = ((flowVal * pressVal * 0.1) / (effVal / 100)).toFixed(1);
+  const powerVal = (sensors?.activePower?.value ?? ((flowVal * pressVal * 0.1) / (effVal / 100))).toFixed(1);
   const isRunning = machine?.status !== 'stopped' && machine?.health > 20;
+
+  // Live VFD & volumetric calculations derived from telemetry
+  const ratedRpm = machine?.ratedRpm || 2950;
+  const vfdHz = Number(((rpmVal / ratedRpm) * 50).toFixed(1));
+  const motorCurrent = Number(sensors?.current?.value ?? (Number(powerVal) * 1.68).toFixed(1));
+  const busVoltage = machine?.ratedVoltageV ? Math.round(machine.ratedVoltageV * 1.414) : 566;
+  const todayVolumeM3 = Math.round(flowVal * 3.6 * 24);
+  const avgM3PerHr = Math.round(flowVal * 3.6);
+  const statorTemp = Math.round((tempVal + 18) * 10) / 10;
+
+  // Dynamic ESD interlock states
+  const esdMatrix = [
+    { name: 'Low Suction Pressure (Anti-Cavitation)', tag: 'PALL-101', trip: '< 0.50 bar', current: `${suctionPress} bar`, status: Number(suctionPress) < 0.50 ? 'TRIP' : 'OK' },
+    { name: 'Bearing High Temperature (DE)', tag: 'TAHH-101A', trip: '> 78.0 °C', current: `${tempVal} °C`, status: tempVal > 78 ? 'TRIP' : tempVal > 68 ? 'WARN' : 'OK' },
+    { name: 'Tri-Axial High Overall Vibration', tag: 'VAHH-101', trip: '> 4.50 mm/s', current: `${vibVal} mm/s`, status: vibVal > 4.5 ? 'TRIP' : vibVal > 2.8 ? 'WARN' : 'OK' },
+    { name: 'High Discharge Overpressure', tag: 'PAHH-103', trip: '> 6.50 bar', current: `${pressVal} bar`, status: pressVal > 6.5 ? 'TRIP' : pressVal > 5.2 ? 'WARN' : 'OK' },
+    { name: 'Mechanical Seal Barrier Fluid Press', tag: 'PSL-102', trip: '< 2.00 bar', current: `${Math.max(2.1, pressVal * 0.88).toFixed(2)} bar`, status: pressVal < 2.2 ? 'WARN' : 'OK' },
+    { name: 'Motor Winding Thermal Overload', tag: 'TSHH-102', trip: '> 130 °C', current: `${statorTemp} °C`, status: statorTemp > 130 ? 'TRIP' : statorTemp > 110 ? 'WARN' : 'OK' },
+  ];
+  const anyEsdFault = esdMatrix.some(row => row.status !== 'OK');
 
   // Fluid speed calculation for animated stroke dashoffset
   const animSpeed = Math.max(0.4, 2.2 - (flowVal / 60));
@@ -37,37 +57,15 @@ export function PumpSCADAView({ sensors, machine }) {
   const currentValvePos = valveOverride !== null ? valveOverride : (controlMode === 'AUTO' ? (flowVal / 65 * 100).toFixed(1) : valveOpening);
 
   return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      width: '100%',
-      background: 'linear-gradient(180deg, #0b1120 0%, #070d18 100%)',
-      borderRadius: 'var(--radius-lg)',
-      border: '1px solid rgba(59, 130, 246, 0.25)',
-      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.45)',
-      overflow: 'hidden',
-      color: '#f8fafc',
-      fontFamily: 'var(--font-sans, system-ui, -apple-system, sans-serif)'
-    }}>
+    <div className="scada-shell">
       {/* ── Top SCADA Control Banner & Substation Status Bar ────────── */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '12px 20px',
-        background: 'rgba(15, 23, 42, 0.85)',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-        backdropFilter: 'blur(10px)',
-        fontSize: '12px',
-        flexWrap: 'wrap',
-        gap: '12px'
-      }}>
+      <div className="scada-header" style={{ fontSize: '12px' }}>
         {/* Left: Plant Loop Identification */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
           <div style={{
             display: 'flex', alignItems: 'center', gap: '6px',
-            background: 'rgba(6, 182, 212, 0.12)',
-            border: '1px solid rgba(6, 182, 212, 0.3)',
+            background: 'var(--scada-surface)',
+            border: '1px solid var(--scada-border)',
             borderRadius: 'var(--radius-sm)',
             padding: '4px 10px',
             fontSize: '11px',
@@ -82,19 +80,18 @@ export function PumpSCADAView({ sensors, machine }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{
               width: 8, height: 8, borderRadius: '50%',
-              background: isRunning ? '#10b981' : '#ef4444',
-              boxShadow: isRunning ? '0 0 10px #10b981' : '0 0 10px #ef4444'
+              background: isRunning ? '#10b981' : '#ef4444'
             }} />
-            <span style={{ fontWeight: 700, color: '#f8fafc', letterSpacing: '0.02em' }}>
-              {isRunning ? 'RUNNING AUTO (VFD 49.2 Hz)' : 'STANDBY / STOPPED'}
+            <span style={{ fontWeight: 700, color: 'var(--scada-ink)', letterSpacing: '0.02em' }}>
+              {isRunning ? `RUNNING AUTO (VFD ${vfdHz} Hz)` : 'STANDBY / STOPPED'}
             </span>
-            <span style={{ color: '#64748b' }}>•</span>
-            <span style={{ color: '#94a3b8', fontSize: '11px' }}>MCC-04 / FEED PUMP ROOM</span>
+            <span style={{ color: '#64748b' }}>·</span>
+            <span style={{ color: 'var(--scada-muted)', fontSize: '11px' }}>MCC-04 / FEED PUMP ROOM</span>
           </div>
         </div>
 
         {/* Center: Quick Mode Tabs */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', background: '#0b1329', padding: '3px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.06)', overflowX: 'auto', maxWidth: '100%' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'var(--scada-bg)', padding: '3px', borderRadius: '6px', border: '1px solid var(--scada-border)', overflowX: 'auto', maxWidth: '100%' }}>
           {[
             { id: 'schematic', label: 'P&ID Schematic', icon: Layers },
             { id: 'pid', label: 'PID Loop Controller', icon: Sliders },
@@ -110,10 +107,9 @@ export function PumpSCADAView({ sensors, machine }) {
                 fontSize: '11px',
                 fontWeight: 600,
                 border: 'none',
-                background: activeTab === tab.id ? 'rgba(59, 130, 246, 0.25)' : 'transparent',
-                color: activeTab === tab.id ? '#60a5fa' : '#94a3b8',
-                cursor: 'pointer',
-                transition: 'all 0.15s ease'
+                background: activeTab === tab.id ? '#1d4ed8' : 'transparent',
+                color: activeTab === tab.id ? '#ffffff' : '#9ca3af',
+                cursor: 'pointer'
               }}
             >
               <tab.icon size={13} />
@@ -124,10 +120,10 @@ export function PumpSCADAView({ sensors, machine }) {
 
         {/* Right: Telemetry Health & OPC-UA Tag Poll Status */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#94a3b8' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#9ca3af' }}>
             <Cpu size={13} style={{ color: '#38bdf8' }} />
             <span>OPC-UA:</span>
-            <span style={{ color: '#10b981', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>20 Hz • 12ms</span>
+            <span style={{ color: '#34d399', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>1.2s Live</span>
           </div>
 
           <div style={{
@@ -170,18 +166,12 @@ export function PumpSCADAView({ sensors, machine }) {
                 <stop offset="100%" stopColor="#0284c7" />
               </linearGradient>
 
-              {/* Pressurized High Head Stream Gradient */}
+              {/* Volute Outline (Flat ISA-101) */}
               <linearGradient id="pressurizedFlow" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stopColor="#38bdf8" />
                 <stop offset="50%" stopColor="#3b82f6" />
                 <stop offset="100%" stopColor="#2563eb" />
               </linearGradient>
-
-              {/* Volute Glow Filter */}
-              <filter id="voluteGlow" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="6" result="blur" />
-                <feComposite in="SourceGraphic" in2="blur" operator="over" />
-              </filter>
             </defs>
 
             {/* ── Background Grid & Architectural Plant Boundaries ── */}
@@ -193,8 +183,8 @@ export function PumpSCADAView({ sensors, machine }) {
             {/* Skid Outline Box */}
             <rect x="270" y="90" width="460" height="290" rx="10"
               fill="rgba(15, 23, 42, 0.4)" stroke="rgba(59, 130, 246, 0.15)" strokeWidth="1.5" strokeDasharray="6 4" />
-            <text x="285" y="112" fill="#64748b" fontSize="10" fontFamily="var(--font-mono)" fontWeight="700">
-              EQUIPMENT SKID BOUNDARY (SKID-P-101 / ISO 3661 BASEPLATE)
+            <text x="580" y="368" fill="#64748b" fontSize="10" fontFamily="var(--font-mono)" fontWeight="700">
+              SKID-P-101 (ISO 3661)
             </text>
 
             {/* ── 1. SUCTION PIPING LINE (DN 65 Flanged Header) ───────── */}
@@ -277,8 +267,8 @@ export function PumpSCADAView({ sensors, machine }) {
               efficiency: `${effVal}%`, power: `${powerVal} kW`
             })}>
               {/* Outer Volute Enamel Blue Body */}
-              <circle cx="395" cy="232" r="55" fill="#0369a1" stroke="#0284c7" strokeWidth="3" filter="url(#voluteGlow)" />
-              <circle cx="395" cy="232" r="48" fill="#0f172a" stroke="#0284c7" strokeWidth="1.5" />
+              <circle cx="395" cy="232" r="55" fill="#0369a1" stroke="#38bdf8" strokeWidth="2.5" />
+              <circle cx="395" cy="232" r="48" fill="#111827" stroke="#0284c7" strokeWidth="1.5" />
 
               {/* Rotating Bronze Impeller */}
               <g>
@@ -369,8 +359,8 @@ export function PumpSCADAView({ sensors, machine }) {
             {/* ── 4. 15kW ELECTRIC DRIVE MOTOR (M-101) ────────────────── */}
             <g style={{ cursor: 'pointer' }} onClick={() => setActiveFaceplate({
               tag: 'M-101', name: '15kW IE3 TEFC 3-Phase Induction Motor',
-              rating: '400V 50Hz • 2950 RPM • Full Load Current: 27.5 A',
-              current: '26.4 A', frequency: '49.2 Hz', vfd: 'ABB ACS880 Drive Active'
+              rating: `400V 50Hz · ${ratedRpm} RPM · Full Load Current: 27.5 A`,
+              current: `${motorCurrent} A`, frequency: `${vfdHz} Hz`, vfd: 'ABB ACS880 Drive Active'
             })}>
               {/* Motor Stator Body */}
               <rect x="565" y="196" width="130" height="72" rx="6"
@@ -490,14 +480,12 @@ export function PumpSCADAView({ sensors, machine }) {
               top: '20px',
               right: '20px',
               width: '320px',
-              background: 'rgba(15, 23, 42, 0.95)',
-              backdropFilter: 'blur(12px)',
-              border: '1px solid rgba(59, 130, 246, 0.4)',
+              background: 'var(--scada-bg)',
+              border: '1px solid var(--scada-border)',
               borderRadius: 'var(--radius-md)',
-              boxShadow: '0 12px 36px rgba(0, 0, 0, 0.6)',
+              boxShadow: 'var(--shadow-lg)',
               padding: '16px',
-              zIndex: 30,
-              animation: 'fadeIn 0.2s ease-out'
+              zIndex: 30
             }}>
               {/* Header */}
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '10px', marginBottom: '12px' }}>
@@ -692,21 +680,21 @@ export function PumpSCADAView({ sensors, machine }) {
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px' }}>
-              <div style={{ background: '#0b1329', padding: '10px', borderRadius: '6px' }}>
-                <div style={{ fontSize: '10px', color: '#94a3b8' }}>OUTPUT FREQUENCY</div>
-                <div style={{ fontSize: '18px', fontWeight: 800, color: '#eab308', fontFamily: 'var(--font-mono)' }}>49.2 Hz</div>
+              <div style={{ background: 'var(--scada-bg)', padding: '10px', borderRadius: '6px', border: '1px solid var(--scada-border)' }}>
+                <div style={{ fontSize: '10px', color: 'var(--scada-muted)' }}>OUTPUT FREQUENCY</div>
+                <div className="tabular-nums" style={{ fontSize: '18px', fontWeight: 800, color: '#eab308', fontFamily: 'var(--font-mono)' }}>{vfdHz} Hz</div>
               </div>
-              <div style={{ background: '#0b1329', padding: '10px', borderRadius: '6px' }}>
-                <div style={{ fontSize: '10px', color: '#94a3b8' }}>SYNCHRONOUS SPEED</div>
-                <div style={{ fontSize: '18px', fontWeight: 800, color: '#38bdf8', fontFamily: 'var(--font-mono)' }}>{rpmVal} RPM</div>
+              <div style={{ background: 'var(--scada-bg)', padding: '10px', borderRadius: '6px', border: '1px solid var(--scada-border)' }}>
+                <div style={{ fontSize: '10px', color: 'var(--scada-muted)' }}>SYNCHRONOUS SPEED</div>
+                <div className="tabular-nums" style={{ fontSize: '18px', fontWeight: 800, color: '#38bdf8', fontFamily: 'var(--font-mono)' }}>{rpmVal} RPM</div>
               </div>
-              <div style={{ background: '#0b1329', padding: '10px', borderRadius: '6px' }}>
-                <div style={{ fontSize: '10px', color: '#94a3b8' }}>MOTOR CURRENT</div>
-                <div style={{ fontSize: '18px', fontWeight: 800, color: '#f8fafc', fontFamily: 'var(--font-mono)' }}>26.4 A</div>
+              <div style={{ background: 'var(--scada-bg)', padding: '10px', borderRadius: '6px', border: '1px solid var(--scada-border)' }}>
+                <div style={{ fontSize: '10px', color: 'var(--scada-muted)' }}>MOTOR CURRENT</div>
+                <div className="tabular-nums" style={{ fontSize: '18px', fontWeight: 800, color: 'var(--scada-ink)', fontFamily: 'var(--font-mono)' }}>{motorCurrent} A</div>
               </div>
-              <div style={{ background: '#0b1329', padding: '10px', borderRadius: '6px' }}>
-                <div style={{ fontSize: '10px', color: '#94a3b8' }}>BUS DC VOLTAGE</div>
-                <div style={{ fontSize: '18px', fontWeight: 800, color: '#f8fafc', fontFamily: 'var(--font-mono)' }}>565 V</div>
+              <div style={{ background: 'var(--scada-bg)', padding: '10px', borderRadius: '6px', border: '1px solid var(--scada-border)' }}>
+                <div style={{ fontSize: '10px', color: 'var(--scada-muted)' }}>BUS DC VOLTAGE</div>
+                <div className="tabular-nums" style={{ fontSize: '18px', fontWeight: 800, color: 'var(--scada-ink)', fontFamily: 'var(--font-mono)' }}>{busVoltage} V</div>
               </div>
             </div>
           </div>
@@ -717,42 +705,38 @@ export function PumpSCADAView({ sensors, machine }) {
       {activeTab === 'interlocks' && (
         <div style={{ padding: '24px' }}>
           <div style={{
-            background: 'rgba(15, 23, 42, 0.7)',
+            background: 'var(--scada-panel)',
             borderRadius: 'var(--radius-md)',
-            border: '1px solid rgba(255,255,255,0.08)',
+            border: '1px solid var(--scada-border)',
             overflow: 'hidden'
           }}>
-            <div style={{ padding: '14px 20px', borderBottom: '1px solid rgba(255,255,255,0.08)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '13px', fontWeight: 700, color: '#f8fafc' }}>
+            <div style={{ padding: '14px 20px', borderBottom: '1px solid var(--scada-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+              <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--scada-ink)' }}>
                 API 610 Machinery Protection Cause & Effect Matrix (SIL-2 Certified)
               </span>
-              <span style={{ fontSize: '11px', color: '#34d399', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <CheckCircle2 size={13} />
-                ALL INTERLOCKS ARMED & HEALTHY
+              <span style={{ fontSize: '11px', color: anyEsdFault ? '#fbbf24' : '#34d399', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                {anyEsdFault ? <AlertTriangle size={13} /> : <CheckCircle2 size={13} />}
+                {anyEsdFault ? 'INTERLOCK THRESHOLD EXCEEDED' : 'ALL INTERLOCKS ARMED & HEALTHY'}
               </span>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '1px', background: 'rgba(255,255,255,0.06)' }}>
-              {[
-                { name: 'Low Suction Pressure (Anti-Cavitation)', tag: 'PALL-101', trip: '< 0.50 bar', current: `${suctionPress} bar`, status: 'OK' },
-                { name: 'Bearing High Temperature (DE)', tag: 'TAHH-101A', trip: '> 78.0 °C', current: `${tempVal} °C`, status: 'OK' },
-                { name: 'Tri-Axial High Overall Vibration', tag: 'VAHH-101', trip: '> 4.50 mm/s', current: `${vibVal} mm/s`, status: 'OK' },
-                { name: 'High Discharge Overpressure', tag: 'PAHH-103', trip: '> 6.50 bar', current: `${pressVal} bar`, status: 'OK' },
-                { name: 'Mechanical Seal Barrier Fluid Press', tag: 'PSL-102', trip: '< 2.00 bar', current: '3.80 bar', status: 'OK' },
-                { name: 'Motor Winding Thermal Overload', tag: 'TSHH-102', trip: '> 130 °C', current: '74.5 °C', status: 'OK' }
-              ].map(int => (
-                <div key={int.tag} style={{ background: '#0b1329', padding: '14px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <span style={{ fontSize: '10px', color: '#38bdf8', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>{int.tag}</span>
-                    <span style={{ fontSize: '10px', color: '#10b981', fontWeight: 800 }}>{int.status}</span>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '1px', background: 'var(--scada-border)' }}>
+              {esdMatrix.map(int => {
+                const statusColor = int.status === 'TRIP' ? '#f87171' : int.status === 'WARN' ? '#fbbf24' : '#34d399';
+                return (
+                  <div key={int.tag} style={{ background: 'var(--scada-bg)', padding: '14px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+                      <span style={{ fontSize: '10px', color: '#38bdf8', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>{int.tag}</span>
+                      <span style={{ fontSize: '10px', color: statusColor, fontWeight: 800 }}>{int.status}</span>
+                    </div>
+                    <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--scada-ink)', marginBottom: '6px' }}>{int.name}</div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: 'var(--scada-muted)' }}>
+                      <span>Trip: {int.trip}</span>
+                      <span className="tabular-nums" style={{ color: 'var(--scada-ink)', fontWeight: 700 }}>PV: {int.current}</span>
+                    </div>
                   </div>
-                  <div style={{ fontSize: '11px', fontWeight: 600, color: '#f8fafc', marginBottom: '6px' }}>{int.name}</div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: '#94a3b8' }}>
-                    <span>Trip: {int.trip}</span>
-                    <span style={{ color: '#e2e8f0', fontWeight: 700 }}>PV: {int.current}</span>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
@@ -763,39 +747,39 @@ export function PumpSCADAView({ sensors, machine }) {
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))',
         gap: '1px',
-        background: 'rgba(255, 255, 255, 0.08)',
-        borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+        background: 'var(--scada-border)',
+        borderTop: '1px solid var(--scada-border)',
         fontSize: '11px'
       }}>
         {/* NPSH Margin */}
-        <div style={{ background: '#070d18', padding: '10px 16px' }}>
-          <div style={{ color: '#94a3b8', fontSize: '10px' }}>NPSH MARGIN (NPSHa - NPSHr)</div>
-          <div style={{ fontSize: '15px', fontWeight: 800, color: '#34d399', fontFamily: 'var(--font-mono)' }}>
+        <div style={{ background: 'var(--scada-bg)', padding: '10px 16px' }}>
+          <div style={{ color: 'var(--scada-muted)', fontSize: '10px' }}>NPSH MARGIN (NPSHa - NPSHr)</div>
+          <div className="tabular-nums" style={{ fontSize: '15px', fontWeight: 800, color: npshMargin < 1.0 ? '#fbbf24' : '#34d399', fontFamily: 'var(--font-mono)' }}>
             +{npshMargin} m <span style={{ fontSize: '10px', color: '#64748b' }}>(&gt;1.0m Safe)</span>
           </div>
         </div>
 
         {/* Pump Efficiency */}
-        <div style={{ background: '#070d18', padding: '10px 16px' }}>
-          <div style={{ color: '#94a3b8', fontSize: '10px' }}>HYDRAULIC EFFICIENCY (η)</div>
-          <div style={{ fontSize: '15px', fontWeight: 800, color: '#38bdf8', fontFamily: 'var(--font-mono)' }}>
+        <div style={{ background: 'var(--scada-bg)', padding: '10px 16px' }}>
+          <div style={{ color: 'var(--scada-muted)', fontSize: '10px' }}>HYDRAULIC EFFICIENCY (η)</div>
+          <div className="tabular-nums" style={{ fontSize: '15px', fontWeight: 800, color: '#38bdf8', fontFamily: 'var(--font-mono)' }}>
             {effVal}% <span style={{ fontSize: '10px', color: '#64748b' }}>(BEP: 81.2%)</span>
           </div>
         </div>
 
         {/* Electrical vs Hydraulic Power */}
-        <div style={{ background: '#070d18', padding: '10px 16px' }}>
-          <div style={{ color: '#94a3b8', fontSize: '10px' }}>INPUT POWER CONSUMPTION</div>
-          <div style={{ fontSize: '15px', fontWeight: 800, color: '#f8fafc', fontFamily: 'var(--font-mono)' }}>
-            {powerVal} kW <span style={{ fontSize: '10px', color: '#64748b' }}>(0.29 kWh/m³)</span>
+        <div style={{ background: 'var(--scada-bg)', padding: '10px 16px' }}>
+          <div style={{ color: 'var(--scada-muted)', fontSize: '10px' }}>INPUT POWER CONSUMPTION</div>
+          <div className="tabular-nums" style={{ fontSize: '15px', fontWeight: 800, color: 'var(--scada-ink)', fontFamily: 'var(--font-mono)' }}>
+            {powerVal} kW <span style={{ fontSize: '10px', color: '#64748b' }}>({(Number(powerVal) / Math.max(1, avgM3PerHr)).toFixed(2)} kWh/m³)</span>
           </div>
         </div>
 
         {/* Totalized Delivery Today */}
-        <div style={{ background: '#070d18', padding: '10px 16px' }}>
-          <div style={{ color: '#94a3b8', fontSize: '10px' }}>TOTALIZED VOLUME TODAY</div>
-          <div style={{ fontSize: '15px', fontWeight: 800, color: '#fbbf24', fontFamily: 'var(--font-mono)' }}>
-            4,186 m³ <span style={{ fontSize: '10px', color: '#64748b' }}>(174 m³/h avg)</span>
+        <div style={{ background: 'var(--scada-bg)', padding: '10px 16px' }}>
+          <div style={{ color: 'var(--scada-muted)', fontSize: '10px' }}>PROJECTED DAILY VOLUME</div>
+          <div className="tabular-nums" style={{ fontSize: '15px', fontWeight: 800, color: '#fbbf24', fontFamily: 'var(--font-mono)' }}>
+            {todayVolumeM3.toLocaleString()} m³ <span style={{ fontSize: '10px', color: '#64748b' }}>({avgM3PerHr} m³/h)</span>
           </div>
         </div>
       </div>

@@ -165,15 +165,64 @@
 
 .topbar {
   height: var(--topbar-height);
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(255, 255, 255, 0.96);
   border-bottom: 1px solid var(--border-subtle);
   padding: 0 var(--sp-6);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-4);
+}
+
+.topbar__quick-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-tertiary);
+}
+
+.topbar__quick-jump select {
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  outline: none;
+}
+
+.topbar__popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(352px, calc(100vw - 24px));
+  background: var(--bg-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  z-index: 1000;
+  overflow: hidden;
+}
+
+.topbar__toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  max-width: min(380px, calc(100vw - 32px));
+  background: var(--bg-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow-lg);
 }
 
 .topbar__left {
@@ -369,6 +418,12 @@
   .app-shell__main {
     padding: var(--sp-4);
     padding-top: calc(var(--topbar-height) + var(--sp-4));
+  }
+}
+
+@media (max-width: 768px) {
+  .topbar__quick-jump {
+    display: none;
   }
 }
 

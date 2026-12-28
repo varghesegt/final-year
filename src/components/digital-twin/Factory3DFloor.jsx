@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadCachedGltf, disposeSceneTransientResources } from './gltfCache';
 import { useNavigate } from 'react-router-dom';
 import { MACHINES, generateSensorData } from '../../data/factoryData';
 import { subscribeToLiveStream } from '../../services/api';
@@ -273,11 +273,15 @@ export function Factory3DFloor() {
   const cameraTargetPos = useRef(new THREE.Vector3(0, 18, 25));
   const controlsTarget = useRef(new THREE.Vector3(0, 0, 0));
   const isTransitioning = useRef(false);
+  const liveMachinesRef = useRef(MACHINES);
 
   // Update telemetry and machine status for selected machine from live SSE stream
   useEffect(() => {
     const unsub = subscribeToLiveStream((snap) => {
-      if (snap?.machines) setLiveMachines(snap.machines);
+      if (snap?.machines) {
+        liveMachinesRef.current = snap.machines;
+        setLiveMachines(snap.machines);
+      }
       const liveTel = snap?.telemetryByMachine?.[selectedMachine];
       if (liveTel) setTelemetry(liveTel);
     });
@@ -405,7 +409,7 @@ export function Factory3DFloor() {
     // 5. Build Machine Stations & Load Real CAD Models
     const rotatingElements = [];
     const billboardSprites = [];
-    const loader = new GLTFLoader();
+    const cancelLoads = [];
 
     Object.entries(MACHINES).forEach(([id, machine]) => {
       const pos = MACHINE_POSITIONS[id] || { x: 0, z: 0, label: machine.name };
@@ -450,10 +454,9 @@ export function Factory3DFloor() {
       // For COMP-201, load the real GLB CAD air compressor model provided by user!
       // For P-101, CNC-001, CONV-401, XFMR-302, build authentic real industrial CAD assemblies!
       if (id === 'COMP-201') {
-        loader.load(
+        cancelLoads.push(loadCachedGltf(
           `${import.meta.env.BASE_URL}models/COMP-201.glb`,
-          (gltf) => {
-            const model = gltf.scene;
+          (model) => {
             model.name = `realModel_COMP-201`;
 
             const bbox = new THREE.Box3().setFromObject(model);
@@ -491,16 +494,14 @@ export function Factory3DFloor() {
 
             stationGroup.add(model);
           },
-          undefined,
           (err) => {
             console.warn(`Could not load COMP-201.glb:`, err);
           }
-        );
+        ));
       } else if (id === 'P-101') {
-        loader.load(
+        cancelLoads.push(loadCachedGltf(
           `${import.meta.env.BASE_URL}models/P-101.glb`,
-          (gltf) => {
-            const model = gltf.scene;
+          (model) => {
             model.name = `realModel_P-101`;
 
             const bbox = new THREE.Box3().setFromObject(model);
@@ -539,7 +540,6 @@ export function Factory3DFloor() {
 
             stationGroup.add(wrapper);
           },
-          undefined,
           (err) => {
             console.warn(`Could not load P-101.glb:`, err);
             const pump = buildPumpModel();
@@ -547,12 +547,11 @@ export function Factory3DFloor() {
             pump.rotation.y = Math.PI / 4;
             stationGroup.add(pump);
           }
-        );
+        ));
       } else if (id === 'CNC-001') {
-        loader.load(
+        cancelLoads.push(loadCachedGltf(
           `${import.meta.env.BASE_URL}models/CNC-001.glb`,
-          (gltf) => {
-            const model = gltf.scene;
+          (model) => {
             model.name = `realModel_CNC-001`;
 
             const bbox = new THREE.Box3().setFromObject(model);
@@ -578,19 +577,17 @@ export function Factory3DFloor() {
 
             stationGroup.add(wrapper);
           },
-          undefined,
           (err) => {
             console.warn(`Could not load CNC-001.glb:`, err);
             const cnc = buildCNCModel();
             cnc.position.y = 0.28;
             stationGroup.add(cnc);
           }
-        );
+        ));
       } else if (id === 'ROB-001') {
-        loader.load(
+        cancelLoads.push(loadCachedGltf(
           `${import.meta.env.BASE_URL}models/ROB-001.glb`,
-          (gltf) => {
-            const model = gltf.scene;
+          (model) => {
             model.name = `realModel_ROB-001`;
 
             const bbox = new THREE.Box3().setFromObject(model);
@@ -616,11 +613,10 @@ export function Factory3DFloor() {
 
             stationGroup.add(wrapper);
           },
-          undefined,
           (err) => {
             console.warn(`Could not load ROB-001.glb:`, err);
           }
-        );
+        ));
       } else if (id === 'CONV-401') {
         const conveyor = buildHighProfileConveyor();
         const bbox = new THREE.Box3().setFromObject(conveyor);
@@ -743,7 +739,7 @@ export function Factory3DFloor() {
 
       // Animate rotating subcomponents and custom CAD assemblies on running machines
       rotatingElements.forEach((el) => {
-        const mach = MACHINES[el.machineId];
+        const mach = liveMachinesRef.current[el.machineId] || MACHINES[el.machineId];
         if (!mach || mach.status === 'stopped') return;
         if (el.type === 'conveyor') {
           updateConveyorKinematics(el.kinematics, elapsed, false, 0, null, mach.health);
@@ -763,8 +759,10 @@ export function Factory3DFloor() {
 
     return () => {
       cancelAnimationFrame(animationFrameId);
+      cancelLoads.forEach((cancel) => cancel());
       resizeObserver.disconnect();
       renderer.domElement.removeEventListener('click', handleCanvasClick);
+      disposeSceneTransientResources(scene);
       controls.dispose();
       renderer.dispose();
     };
@@ -800,8 +798,8 @@ export function Factory3DFloor() {
       width: '100%',
       borderRadius: 'var(--radius-xl)',
       overflow: 'hidden',
-      boxShadow: 'var(--shadow-lg)',
-      border: '1px solid var(--border-default)',
+      boxShadow: 'var(--shadow-sm)',
+      border: '1px solid var(--border-subtle)',
       background: '#f8fafc'
     }}>
       {/* 3D WebGL Canvas Mount */}
@@ -814,8 +812,7 @@ export function Factory3DFloor() {
         flexWrap: 'wrap', gap: '8px', pointerEvents: 'none'
       }}>
         <div style={{
-          background: 'rgba(255, 255, 255, 0.94)',
-          backdropFilter: 'blur(8px)',
+          background: 'rgba(255, 255, 255, 0.96)',
           border: '1px solid var(--border-subtle)',
           padding: '8px 12px',
           borderRadius: 'var(--radius-md)',
@@ -837,8 +834,7 @@ export function Factory3DFloor() {
         {/* Station Selector */}
         <div style={{
           display: 'flex', alignItems: 'center', gap: '4px',
-          background: 'rgba(255, 255, 255, 0.94)',
-          backdropFilter: 'blur(8px)',
+          background: 'rgba(255, 255, 255, 0.96)',
           border: '1px solid var(--border-subtle)',
           padding: '4px',
           borderRadius: 'var(--radius-md)',
@@ -891,12 +887,11 @@ export function Factory3DFloor() {
       <div style={{
         position: 'absolute', bottom: '12px', left: '12px', right: '12px',
         zIndex: 10,
-        background: 'rgba(255, 255, 255, 0.96)',
-        backdropFilter: 'blur(8px)',
+        background: 'rgba(255, 255, 255, 0.97)',
         border: '1px solid var(--border-subtle)',
         borderRadius: 'var(--radius-lg)',
         padding: '14px 18px',
-        boxShadow: 'var(--shadow-md)',
+        boxShadow: 'var(--shadow-sm)',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
         flexWrap: 'wrap', gap: '14px'
       }}>
@@ -955,7 +950,11 @@ export function Factory3DFloor() {
             <div style={{ fontSize: '10px', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Vibration</div>
             <div className="tabular-nums" style={{
               fontFamily: 'var(--font-mono)', fontSize: '15px', fontWeight: 700,
-              color: (telemetry?.vibration?.value ?? 1.5) > 4.5 ? 'var(--status-critical)' : 'var(--text-primary)'
+              color: (telemetry?.vibration?.value ?? 1.5) >= (telemetry?.vibration?.critical ?? 4.5)
+                ? 'var(--status-critical)'
+                : (telemetry?.vibration?.value ?? 1.5) >= (telemetry?.vibration?.warning ?? 2.8)
+                  ? 'var(--status-warning)'
+                  : 'var(--text-primary)'
             }}>
               {telemetry?.vibration?.value ?? 1.45} <span style={{ fontSize: '11px', fontWeight: 400, color: 'var(--text-muted)' }}>mm/s</span>
             </div>

@@ -1,16 +1,19 @@
 import { useState, useEffect } from 'react';
-import { Server, Radio, Terminal, Cpu, Database, Download } from 'lucide-react';
+import { Server, Radio, Terminal, Cpu, Database, Download, Search, Trash2 } from 'lucide-react';
 import { fetchGatewaySnapshot, subscribeToLiveStream, fetchDatasetCatalog, getDatasetExportUrl } from '../services/api';
 import { MetricCard, Badge } from '../components/common';
 
 export function IndustrialGateway() {
   const [activeTab, setActiveTab] = useState('live'); // 'live' | 'exports'
   const [activeTopicFilter, setActiveTopicFilter] = useState('all');
+  const [tagSearch, setTagSearch] = useState('');
+  const [alarmOnly, setAlarmOnly] = useState(false);
   const [packets, setPackets] = useState([]);
   const [packetCount, setPacketCount] = useState(1284);
   const [opcuaTags, setOpcuaTags] = useState([]);
   const [catalog, setCatalog] = useState(null);
   const [isStreaming, setIsStreaming] = useState(true);
+  const [connected, setConnected] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -26,15 +29,17 @@ export function IndustrialGateway() {
     });
 
     const unsub = subscribeToLiveStream((snap) => {
-      if (!active || !isStreaming) return;
-      if (snap?.latestPacket) {
+      if (!active || !snap) return;
+      setConnected(Boolean(snap.connected));
+      if (!isStreaming) return;
+      if (snap.latestPacket) {
         setPackets(prev => {
           if (prev[0]?.id === snap.latestPacket.id) return prev;
           return [snap.latestPacket, ...prev.slice(0, 14)];
         });
       }
-      if (snap?.packetCount) setPacketCount(snap.packetCount);
-      if (snap?.opcuaTags?.length) setOpcuaTags(snap.opcuaTags);
+      if (snap.packetCount) setPacketCount(snap.packetCount);
+      if (snap.opcuaTags?.length) setOpcuaTags(snap.opcuaTags);
     });
 
     return () => {
@@ -47,9 +52,21 @@ export function IndustrialGateway() {
     ? packets
     : packets.filter(p => p.machineId === activeTopicFilter);
 
-  const visibleTags = activeTopicFilter === 'all'
-    ? opcuaTags
-    : opcuaTags.filter(t => t.machineId === activeTopicFilter);
+  const visibleTags = opcuaTags.filter((t) => {
+    if (activeTopicFilter !== 'all' && t.machineId !== activeTopicFilter) return false;
+    if (alarmOnly && (!t.alarmState || t.alarmState === 'NORMAL' || t.alarmState === 'SAFE')) return false;
+    if (tagSearch.trim()) {
+      const q = tagSearch.trim().toLowerCase();
+      return (
+        String(t.node || '').toLowerCase().includes(q)
+        || String(t.modbus || '').toLowerCase().includes(q)
+        || String(t.machineId || '').toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
+
+  const alarmTagCount = opcuaTags.filter(t => t.alarmState && t.alarmState !== 'NORMAL' && t.alarmState !== 'SAFE').length;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-5)' }}>
@@ -70,7 +87,7 @@ export function IndustrialGateway() {
             className={`segmented-control__btn ${activeTab === 'live' ? 'segmented-control__btn--active' : ''}`}
           >
             <Terminal size={13} strokeWidth={1.75} />
-            <span>Live Feeds & Tags</span>
+            <span>Live Feeds &amp; Tags</span>
           </button>
           <button
             onClick={() => setActiveTab('exports')}
@@ -83,32 +100,59 @@ export function IndustrialGateway() {
       </div>
 
       <div className="factory-stats">
-        <MetricCard label="Connection" value="Online" icon={Server} trend="stable" trendValue="MQTT + OPC-UA active" />
-        <MetricCard label="Messages Received" value={packetCount.toLocaleString()} icon={Radio} trend="up" trendValue="Live stream" />
-        <MetricCard label="Monitored Tags" value={opcuaTags.length || 17} unit="Channels" icon={Cpu} trend="stable" trendValue="6 assets connected" />
+        <MetricCard
+          label="Connection"
+          value={connected ? 'SSE Live' : 'Local'}
+          icon={Server}
+          trend={connected ? 'up' : 'stable'}
+          trendValue={connected ? 'MQTT + OPC-UA active' : 'Waiting for broker'}
+        />
+        <MetricCard label="Messages Received" value={packetCount.toLocaleString()} icon={Radio} trend="up" trendValue={isStreaming ? '1.2s polling stream' : 'Stream paused'} />
+        <MetricCard
+          label="Monitored Tags"
+          value={opcuaTags.length || 17}
+          unit="Channels"
+          icon={Cpu}
+          trend={alarmTagCount > 0 ? 'down' : 'stable'}
+          trendValue={alarmTagCount > 0 ? `${alarmTagCount} warning/alarm active` : '6 assets connected'}
+        />
       </div>
 
       {activeTab === 'live' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--sp-4)' }}>
-          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-            {['all', 'P-101', 'CNC-001', 'COMP-201', 'CONV-401', 'XFMR-302', 'ROB-001'].map(f => (
+          <div className="gateway-toolbar">
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+              {['all', 'P-101', 'CNC-001', 'COMP-201', 'CONV-401', 'XFMR-302', 'ROB-001'].map(f => (
+                <button
+                  key={f}
+                  onClick={() => setActiveTopicFilter(f)}
+                  className={`twin-asset-pill ${activeTopicFilter === f ? 'twin-asset-pill--active' : ''}`}
+                >
+                  {f === 'all' ? 'All Assets' : f}
+                </button>
+              ))}
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
+                <Search size={13} style={{ position: 'absolute', left: '9px', color: 'var(--text-muted)', pointerEvents: 'none' }} />
+                <input
+                  type="text"
+                  className="text-input"
+                  value={tagSearch}
+                  onChange={(e) => setTagSearch(e.target.value)}
+                  placeholder="Filter tag or register..."
+                  aria-label="Filter OPC-UA tags"
+                  style={{ paddingLeft: '28px', fontSize: '12px', width: '190px' }}
+                />
+              </div>
               <button
-                key={f}
-                onClick={() => setActiveTopicFilter(f)}
-                style={{
-                  padding: '5px 12px',
-                  borderRadius: 'var(--radius-sm)',
-                  fontSize: '12px',
-                  fontWeight: activeTopicFilter === f ? 600 : 500,
-                  background: activeTopicFilter === f ? 'var(--accent-blue-soft)' : 'var(--bg-primary)',
-                  color: activeTopicFilter === f ? 'var(--accent-blue)' : 'var(--text-secondary)',
-                  border: `1px solid ${activeTopicFilter === f ? '#bfdbfe' : 'var(--border-subtle)'}`,
-                  cursor: 'pointer'
-                }}
+                onClick={() => setAlarmOnly(!alarmOnly)}
+                className={`btn btn--sm ${alarmOnly ? 'btn--primary' : 'btn--secondary'}`}
               >
-                {f === 'all' ? 'All Assets' : f}
+                {alarmOnly ? 'Showing Alarms Only' : `Alarms (${alarmTagCount})`}
               </button>
-            ))}
+            </div>
           </div>
 
           <div className="twin-panel">
@@ -117,12 +161,16 @@ export function IndustrialGateway() {
                 <Cpu size={16} strokeWidth={1.75} className="twin-panel__title-icon" />
                 <span>Live Sensor Registers</span>
               </div>
+              <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
+                {visibleTags.length} of {opcuaTags.length} channels shown
+              </span>
             </div>
 
             <div className="data-table-container">
               <table className="data-table" style={{ fontSize: '12px' }}>
                 <thead>
                   <tr>
+                    <th>Asset</th>
                     <th>Register</th>
                     <th>Channel Tag</th>
                     <th>Live Reading</th>
@@ -130,29 +178,40 @@ export function IndustrialGateway() {
                   </tr>
                 </thead>
                 <tbody>
-                  {visibleTags.map((row, i) => {
-                    const alarmState = row.alarmState || 'NORMAL';
-                    const isCrit = alarmState.includes('CRIT');
-                    const isWarn = alarmState.includes('WARN') || alarmState === 'WARNING';
-                    return (
-                      <tr key={i}>
-                        <td className="tabular-nums" style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
-                          {row.modbus || '40001'}
-                        </td>
-                        <td style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-primary)', fontWeight: 500 }}>
-                          {row.node}
-                        </td>
-                        <td className="tabular-nums" style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
-                          {row.val}
-                        </td>
-                        <td>
-                          <Badge variant={isCrit ? 'critical' : isWarn ? 'warning' : 'healthy'}>
-                            {alarmState}
-                          </Badge>
-                        </td>
-                      </tr>
-                    );
-                  })}
+                  {visibleTags.length === 0 ? (
+                    <tr>
+                      <td colSpan="5" style={{ textAlign: 'center', color: 'var(--text-muted)', padding: 'var(--sp-5)' }}>
+                        No sensor registers match the current filter.
+                      </td>
+                    </tr>
+                  ) : (
+                    visibleTags.map((row, i) => {
+                      const alarmState = row.alarmState || 'NORMAL';
+                      const isCrit = alarmState.includes('CRIT');
+                      const isWarn = alarmState.includes('WARN') || alarmState === 'WARNING';
+                      return (
+                        <tr key={i}>
+                          <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, color: 'var(--accent-blue)' }}>
+                            {row.machineId}
+                          </td>
+                          <td className="tabular-nums" style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
+                            {row.modbus || '40001'}
+                          </td>
+                          <td style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-primary)', fontWeight: 500 }}>
+                            {row.node}
+                          </td>
+                          <td className="tabular-nums" style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
+                            {row.val}
+                          </td>
+                          <td>
+                            <Badge variant={isCrit ? 'critical' : isWarn ? 'warning' : 'healthy'}>
+                              {alarmState}
+                            </Badge>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
                 </tbody>
               </table>
             </div>
@@ -164,28 +223,49 @@ export function IndustrialGateway() {
                 <Terminal size={16} strokeWidth={1.75} className="twin-panel__title-icon" />
                 <span>MQTT Telemetry Feed</span>
               </div>
-              <button onClick={() => setIsStreaming(!isStreaming)} className="btn btn--secondary" style={{ padding: '4px 10px' }}>
-                {isStreaming ? 'Pause' : 'Resume'}
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <button onClick={() => setPackets([])} className="btn btn--secondary btn--sm" title="Clear feed buffer">
+                  <Trash2 size={12} strokeWidth={1.75} />
+                  <span>Clear</span>
+                </button>
+                <button onClick={() => setIsStreaming(!isStreaming)} className="btn btn--secondary btn--sm">
+                  {isStreaming ? 'Pause' : 'Resume'}
+                </button>
+              </div>
             </div>
 
-            <div style={{
-              background: '#0f172a', borderRadius: 'var(--radius-md)', padding: '12px 14px',
-              fontFamily: 'var(--font-mono)', fontSize: '11px', color: '#e2e8f0',
-              height: '240px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '8px', border: '1px solid #1e293b'
-            }}>
+            <div className="gateway-stream-list">
+              <div className="gateway-stream-row gateway-stream-row--head">
+                <span>Time (UTC)</span>
+                <span>MQTT Topic</span>
+                <span className="gateway-stream-hide-sm">Temp</span>
+                <span className="gateway-stream-hide-sm">Vib RMS</span>
+                <span>Power</span>
+                <span>Health</span>
+                <span style={{ textAlign: 'right' }}>State</span>
+              </div>
               {filteredPackets.length === 0 ? (
-                <div style={{ color: '#94a3b8', textAlign: 'center', marginTop: '40px' }}>Waiting for incoming telemetry...</div>
+                <div style={{ color: 'var(--text-muted)', textAlign: 'center', padding: '32px 16px', fontSize: '12px' }}>
+                  Waiting for incoming telemetry packets...
+                </div>
               ) : (
                 filteredPackets.map(p => (
-                  <div key={p.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.06)', paddingBottom: '6px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#94a3b8', fontSize: '10px', marginBottom: '2px' }}>
-                      <span style={{ color: '#34d399' }}>{p.topic}</span>
-                      <span>{p.timestamp.split('T')[1].replace('Z', '')}</span>
-                    </div>
-                    <div style={{ color: '#f8fafc', lineHeight: 1.4 }}>
-                      {`temp: ${p.payload.temp_c}°C · vib: ${p.payload.vib_mms} mm/s · power: ${p.payload.power_kw ?? 14} kW · health: ${p.payload.health_index}%`}
-                    </div>
+                  <div key={p.id} className="gateway-stream-row">
+                    <span style={{ color: 'var(--text-muted)' }}>
+                      {String(p.timestamp || '').split('T')[1]?.replace('Z', '').slice(0, 8) || '--:--:--'}
+                    </span>
+                    <span style={{ color: 'var(--accent-blue)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {p.topic}
+                    </span>
+                    <span className="gateway-stream-hide-sm">{p.payload?.temp_c}°C</span>
+                    <span className="gateway-stream-hide-sm">{p.payload?.vib_mms} mm/s</span>
+                    <span>{p.payload?.power_kw ?? 14} kW</span>
+                    <span style={{ fontWeight: 700, color: (p.payload?.health_index ?? 100) < 70 ? 'var(--status-warning)' : 'var(--status-healthy)' }}>
+                      {p.payload?.health_index}%
+                    </span>
+                    <span style={{ textAlign: 'right', color: 'var(--text-secondary)', textTransform: 'uppercase', fontSize: '10px' }}>
+                      {p.payload?.status || 'ok'}
+                    </span>
                   </div>
                 ))
               )}

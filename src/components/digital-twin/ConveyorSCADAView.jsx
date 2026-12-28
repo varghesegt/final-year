@@ -41,36 +41,17 @@ export function ConveyorSCADAView({ sensors, machine }) {
   const vibWarn = vibration > 2.8;
 
   return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      width: '100%',
-      background: 'linear-gradient(180deg, #0b1120 0%, #070d18 100%)',
-      borderRadius: 'var(--radius-lg)',
-      border: '1px solid rgba(59, 130, 246, 0.25)',
-      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
-      overflow: 'hidden',
-      color: '#f8fafc',
-      fontFamily: 'var(--font-sans, system-ui, sans-serif)'
-    }}>
+    <div className="scada-shell">
       {/* Top ISA-101 Control Header */}
-      <div style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: '14px 20px', background: 'rgba(15, 23, 42, 0.95)',
-        borderBottom: '1px solid rgba(59, 130, 246, 0.2)', flexWrap: 'wrap', gap: '12px'
-      }}>
+      <div className="scada-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{
-            width: '36px', height: '36px', borderRadius: '8px',
-            background: 'linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center'
-          }}>
-            <ArrowRight size={20} color="#ffffff" />
+          <div className="scada-icon-badge">
+            <ArrowRight size={18} />
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '15px', fontWeight: 700, color: '#ffffff' }}>
-                CONV-401 • Dorner 2200 VFD Transfer Conveyor HMI
+              <span style={{ fontSize: '15px', fontWeight: 700, color: 'var(--scada-ink)' }}>
+                CONV-401 · Dorner 2200 VFD Transfer Conveyor HMI
               </span>
               <span style={{
                 fontSize: '10px', fontWeight: 700, padding: '2px 8px', borderRadius: '4px',
@@ -296,14 +277,11 @@ export function ConveyorSCADAView({ sensors, machine }) {
 
       {/* Component Faceplate Modal */}
       {activeFaceplate && (
-        <div style={{
-          position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.72)', backdropFilter: 'blur(6px)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, padding: '20px'
-        }}>
-          <div style={{
-            width: '100%', maxWidth: '480px', background: '#0f172a', border: '1px solid #38bdf8',
-            borderRadius: '12px', padding: '22px', color: '#f8fafc'
-          }}>
+        <div
+          className="scada-faceplate-overlay"
+          onClick={(e) => { if (e.target === e.currentTarget) setActiveFaceplate(null); }}
+        >
+          <div className="scada-faceplate-dialog">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
               <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 700 }}>
                 {activeFaceplate === 'drive' && 'SEW 5.5 kW Helical-Bevel Gearmotor & DE Bearings'}

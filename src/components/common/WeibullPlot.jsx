@@ -13,7 +13,8 @@ export function WeibullPlot({ weibull }) {
             Service Life Wear Curve
           </div>
           <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-            Cumulative failure likelihood over total running hours
+            2-Parameter Weibull CDF{weibull?.beta ? ` (β=${weibull.beta}, η=${Number(weibull.eta).toLocaleString()}h)` : ''}
+            {weibull?.b10Life ? ` · B10=${Number(weibull.b10Life).toLocaleString()}h` : ''}
           </div>
         </div>
         <div className="tabular-nums" style={{ fontSize: '12px', fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)' }}>

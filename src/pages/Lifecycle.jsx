@@ -15,6 +15,8 @@ import { MACHINES, getAssetLifecycle, getMaintenanceHistory } from '../data/fact
 import { fetchLifecycleData } from '../services/api';
 import { MetricCard, Badge, MachineSelector } from '../components/common';
 
+const ASSET_ORDER = ['P-101', 'CNC-001', 'COMP-201', 'CONV-401', 'XFMR-302', 'ROB-001'];
+
 const PIE_COLORS = ['#1d4ed8', '#0369a1', '#047857', '#b45309', '#6b7280'];
 
 const EVENT_COLORS = {
@@ -50,8 +52,10 @@ export default function Lifecycle() {
 
   if (!lifecycle) return null;
 
+  const expectedLife = lifecycle.expectedLife || 12;
   const ageYears = summary?.ageYears ?? 6.5;
-  const remainingYears = summary?.remainingYears ?? Math.max(0, (lifecycle.expectedLife || 12) - ageYears);
+  const remainingYears = summary?.remainingYears ?? Math.max(0, expectedLife - ageYears);
+  const lifeUsedPct = summary?.lifeUsedPct ?? Math.min(100, Math.round((ageYears / expectedLife) * 100));
   const tcoBreakdown = summary?.tcoBreakdown || [
     { name: 'Purchase', value: lifecycle.purchaseCost },
     { name: 'Installation', value: lifecycle.installCost },
@@ -59,6 +63,8 @@ export default function Lifecycle() {
   ];
   const totalTco = summary?.totalTco ?? tcoBreakdown.reduce((s, d) => s + d.value, 0);
   const costTimeline = summary?.costTimeline || [];
+  const totalServiceHours = history.reduce((sum, h) => sum + (Number(h.duration) || 0), 0);
+  const totalServiceCost = history.reduce((sum, h) => sum + (Number(h.cost) || 0), 0);
 
   return (
     <div className="lifecycle-page">
@@ -77,6 +83,25 @@ export default function Lifecycle() {
         </div>
       </div>
 
+      {/* Quick 6-Asset Pill Switcher */}
+      <div className="twin-asset-strip" role="navigation" aria-label="Asset Lifecycle Selector">
+        {ASSET_ORDER.map((id) => {
+          const item = MACHINES[id];
+          if (!item) return null;
+          const isActive = id === selectedMachineId;
+          return (
+            <button
+              key={id}
+              onClick={() => navigate(`/lifecycle/${id}`)}
+              className={`twin-asset-pill ${isActive ? 'twin-asset-pill--active' : ''}`}
+            >
+              <span className="twin-asset-pill__code">{id}</span>
+              <span>{item.shortName || item.name}</span>
+            </button>
+          );
+        })}
+      </div>
+
       <div className="lifecycle-header">
         <MetricCard label="Asset Age" value={ageYears} unit="years" icon={Calendar} />
         <MetricCard
@@ -85,10 +110,30 @@ export default function Lifecycle() {
           unit="years"
           icon={Shield}
           trend={remainingYears > 4 ? 'stable' : 'down'}
-          trendValue={`${summary?.lifeUsedPct ?? 50}% of expected life`}
+          trendValue={`${lifeUsedPct}% of expected ${expectedLife} yrs`}
         />
         <MetricCard label="Repair Spend" value={`₹${(lifecycle.totalMaintenanceCost / 1000).toFixed(0)}K`} icon={DollarSign} />
         <MetricCard label="Current Book Value" value={`₹${(lifecycle.currentBookValue / 1000).toFixed(0)}K`} icon={Package} />
+      </div>
+
+      <div className="life-meter">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', fontSize: '12px' }}>
+          <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
+            Service Life Consumption ({ageYears} / {expectedLife} yrs design rating)
+          </span>
+          <span className="tabular-nums" style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, color: lifeUsedPct > 75 ? 'var(--status-warning)' : 'var(--accent-blue)' }}>
+            {lifeUsedPct}% Consumed · {remainingYears} yrs Remaining
+          </span>
+        </div>
+        <div className="life-meter__bar">
+          <div
+            style={{
+              width: `${Math.min(100, Math.max(2, lifeUsedPct))}%`,
+              background: lifeUsedPct > 80 ? 'var(--status-warning)' : 'var(--accent-blue)',
+              transition: 'width 260ms ease',
+            }}
+          />
+        </div>
       </div>
 
       <div className="twin-grid">
@@ -130,27 +175,31 @@ export default function Lifecycle() {
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-5)', flexWrap: 'wrap' }}>
-            <PieChart width={168} height={168}>
-              <Pie
-                data={tcoBreakdown}
-                cx="50%"
-                cy="50%"
-                innerRadius={50}
-                outerRadius={74}
-                dataKey="value"
-                paddingAngle={2}
-                stroke="none"
-                isAnimationActive={false}
-              >
-                {tcoBreakdown.map((_, i) => (
-                  <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
-                ))}
-              </Pie>
-              <Tooltip
-                contentStyle={{ background: '#ffffff', border: '1px solid #d1d5db', borderRadius: '8px', fontSize: '12px', color: '#111827' }}
-                formatter={(value) => `₹${value.toLocaleString()}`}
-              />
-            </PieChart>
+            <div style={{ width: '168px', height: '168px', flexShrink: 0 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={tcoBreakdown}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={50}
+                    outerRadius={74}
+                    dataKey="value"
+                    paddingAngle={2}
+                    stroke="none"
+                    isAnimationActive={false}
+                  >
+                    {tcoBreakdown.map((_, i) => (
+                      <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={{ background: '#ffffff', border: '1px solid #d1d5db', borderRadius: '8px', fontSize: '12px', color: '#111827' }}
+                    formatter={(value) => `₹${value.toLocaleString()}`}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
             <div style={{ flex: 1, minWidth: '180px' }}>
               <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Total Lifecycle Cost</div>
               <div className="tabular-nums" style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--fs-2xl)', fontWeight: 'var(--fw-bold)', color: 'var(--text-primary)', marginBottom: 'var(--sp-3)' }}>
@@ -238,6 +287,15 @@ export default function Lifecycle() {
                 ))
               )}
             </tbody>
+            {history.length > 0 && (
+              <tfoot>
+                <tr>
+                  <td colSpan="3">Total Recorded Service Activity ({history.length} events)</td>
+                  <td style={{ fontFamily: 'var(--font-mono)' }}>{totalServiceHours}h</td>
+                  <td style={{ fontFamily: 'var(--font-mono)' }}>₹{totalServiceCost.toLocaleString()}</td>
+                </tr>
+              </tfoot>
+            )}
           </table>
         </div>
       </div>

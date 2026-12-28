@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from 'react';
-import { RotateCcw, Check, Eraser } from 'lucide-react';
+import { Check, Eraser } from 'lucide-react';
 
 export function SignaturePad({ onSign, width = 420, height = 140 }) {
   const canvasRef = useRef(null);
@@ -112,19 +112,17 @@ export function SignaturePad({ onSign, width = 420, height = 140 }) {
         <button
           type="button"
           onClick={handleClear}
-          style={{
-            display: 'flex', alignItems: 'center', gap: '4px',
-            padding: '4px 10px', borderRadius: 'var(--radius-sm)',
-            background: '#f1f5f9', border: '1px solid var(--border-subtle)',
-            color: 'var(--text-secondary)', fontSize: '11px', fontWeight: 600, cursor: 'pointer'
-          }}
+          className="btn btn--secondary btn--sm"
         >
-          <Eraser size={12} />
+          <Eraser size={12} strokeWidth={1.75} />
           Clear Signature
         </button>
 
-        <span style={{ fontSize: '11px', color: hasDrawn ? 'var(--status-healthy)' : 'var(--text-muted)', fontWeight: 600 }}>
-          {hasDrawn ? '✓ Signature Recorded' : 'Signature Required'}
+        <span style={{
+          display: 'inline-flex', alignItems: 'center', gap: '4px',
+          fontSize: '11px', color: hasDrawn ? 'var(--status-healthy)' : 'var(--text-muted)', fontWeight: 600
+        }}>
+          {hasDrawn ? <><Check size={13} strokeWidth={2.25} /> Signature Recorded</> : 'Signature Required'}
         </span>
       </div>
     </div>

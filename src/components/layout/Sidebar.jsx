@@ -23,9 +23,11 @@ const NAV_ITEMS = [
 export default function Sidebar({ isOpen = false, onClose = () => {} }) {
   const location = useLocation();
   const [summary, setSummary] = useState(getFactorySummary());
+  const [connected, setConnected] = useState(false);
 
   useEffect(() => {
     const unsubscribe = subscribeToLiveStream((snapshot) => {
+      setConnected(Boolean(snapshot?.connected));
       if (snapshot?.summary) {
         setSummary(snapshot.summary);
       }
@@ -91,20 +93,25 @@ export default function Sidebar({ isOpen = false, onClose = () => {} }) {
 
         <div className="sidebar__footer">
           <div className="sidebar__status-box">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{
-                width: 8,
-                height: 8,
-                borderRadius: '50%',
-                background: summary.avgHealth >= 80 ? 'var(--status-healthy)' : 'var(--status-warning)',
-              }} />
-              <span style={{ fontSize: '12px', color: 'var(--text-secondary)', fontWeight: 500 }}>
-                Fleet Health
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: '50%',
+                  background: summary.avgHealth >= 80 ? 'var(--status-healthy)' : 'var(--status-warning)',
+                }} />
+                <span style={{ fontSize: '12px', color: 'var(--text-primary)', fontWeight: 600 }}>
+                  Fleet Health
+                </span>
+              </div>
+              <span style={{ fontSize: '10px', color: 'var(--text-muted)', paddingLeft: '16px' }}>
+                {summary.totalMachines} Assets · {connected ? 'SSE Live' : 'Local Feed'}
               </span>
             </div>
             <span className="tabular-nums" style={{
               fontFamily: 'var(--font-mono)',
-              fontSize: '12px',
+              fontSize: '13px',
               fontWeight: 700,
               color: summary.avgHealth >= 80 ? 'var(--status-healthy)' : 'var(--status-warning)',
             }}>

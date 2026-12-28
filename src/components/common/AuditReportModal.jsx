@@ -1,8 +1,35 @@
+import { useEffect, useState } from 'react';
 import { Printer, X, FileText, CheckCircle2, Factory } from 'lucide-react';
 import { MACHINES, getFactorySummary } from '../../data/factoryData';
+import { subscribeToLiveStream } from '../../services/api';
 
-export function AuditReportModal({ workOrders = [], onClose }) {
-  const summary = getFactorySummary();
+export function AuditReportModal({ workOrders = [], machines: machinesProp = null, summary: summaryProp = null, onClose }) {
+  const [liveMachines, setLiveMachines] = useState(machinesProp || MACHINES);
+  const [liveSummary, setLiveSummary] = useState(summaryProp || getFactorySummary());
+
+  useEffect(() => {
+    if (machinesProp) setLiveMachines(machinesProp);
+  }, [machinesProp]);
+
+  useEffect(() => {
+    if (summaryProp) setLiveSummary(summaryProp);
+  }, [summaryProp]);
+
+  useEffect(() => {
+    const handleKey = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', handleKey);
+    const unsub = subscribeToLiveStream((snap) => {
+      if (!machinesProp && snap?.machines) setLiveMachines(snap.machines);
+      if (!summaryProp && snap?.summary) setLiveSummary(snap.summary);
+    });
+    return () => {
+      document.removeEventListener('keydown', handleKey);
+      unsub();
+    };
+  }, [machinesProp, summaryProp, onClose]);
+
+  const summary = summaryProp || liveSummary;
+  const machines = Object.values(machinesProp || liveMachines);
   const currentDate = new Date().toLocaleDateString('en-US', {
     year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
   });
@@ -10,26 +37,12 @@ export function AuditReportModal({ workOrders = [], onClose }) {
   const totalSavings = workOrders.reduce((sum, wo) => sum + (wo.costComparison?.savings || 0), 0);
 
   return (
-    <div style={{
-      position: 'fixed', inset: 0, zIndex: 9999,
-      background: 'rgba(17, 24, 39, 0.5)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
-    }}>
-      <div style={{
-        background: '#ffffff',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-xl)',
-        maxWidth: '820px', width: '100%', maxHeight: '90vh',
-        boxShadow: 'var(--shadow-xl)',
-        display: 'flex', flexDirection: 'column',
-        overflow: 'hidden'
-      }}>
-        <div style={{
-          padding: '12px 20px',
-          borderBottom: '1px solid var(--border-subtle)',
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-          background: 'var(--bg-tertiary)', flexWrap: 'wrap', gap: '8px'
-        }}>
+    <div
+      className="modal-overlay"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div className="modal-dialog modal-dialog--wide">
+        <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <FileText size={16} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
             <span style={{ fontWeight: 600, fontSize: '13px', color: 'var(--text-primary)' }}>
@@ -37,13 +50,13 @@ export function AuditReportModal({ workOrders = [], onClose }) {
             </span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <button onClick={() => window.print()} className="btn btn--primary">
+            <button onClick={() => window.print()} className="btn btn--primary btn--sm">
               <Printer size={14} strokeWidth={1.75} />
               <span>Print / PDF</span>
             </button>
             <button
               onClick={onClose}
-              style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex' }}
+              className="modal-close-btn"
               aria-label="Close"
             >
               <X size={16} strokeWidth={1.75} />
@@ -90,7 +103,7 @@ export function AuditReportModal({ workOrders = [], onClose }) {
             <div className="dossier-card">
               <div className="dossier-card__label">Projected Savings</div>
               <div className="tabular-nums" style={{ fontSize: '18px', fontWeight: 700, fontFamily: 'var(--font-mono)', color: 'var(--status-healthy)', marginTop: '4px' }}>
-                ₹{(totalSavings || 184000).toLocaleString()}
+                ₹{totalSavings.toLocaleString()}
               </div>
             </div>
           </div>
@@ -112,7 +125,7 @@ export function AuditReportModal({ workOrders = [], onClose }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {Object.values(MACHINES).map((m) => (
+                  {machines.map((m) => (
                     <tr key={m.id}>
                       <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{m.id}</td>
                       <td style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{m.name}</td>

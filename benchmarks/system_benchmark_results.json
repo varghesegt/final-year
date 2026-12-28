@@ -1,0 +1,701 @@
+{
+  "generatedAt": "2026-12-28T06:43:28.955Z",
+  "nodeVersion": "v22.21.1",
+  "platform": "win32",
+  "arch": "x64",
+  "dsp": {
+    "twoToneTest": {
+      "fsHz": 2048,
+      "n": 2048,
+      "expected": {
+        "f1Hz": 50,
+        "a1": 2.5,
+        "f2Hz": 120,
+        "a2": 1.2
+      },
+      "rect": {
+        "a50": 2.5,
+        "a120": 1.2,
+        "parsevalRelError": 3.926926693082472e-15
+      },
+      "hann": {
+        "a50": 2.5,
+        "a120": 1.2,
+        "parsevalRelError": 1.5399712521892086e-15
+      },
+      "pass": true
+    },
+    "speed4096Samples": {
+      "fftAvgMs": 1.116,
+      "hilbertEnvelopeAvgMs": 1.488
+    },
+    "iso10816BoundaryChecks": {
+      "operator": ">= (inclusive lower bound)",
+      "profile": "group2-rigid (1.4 / 2.8 / 4.5 mm/s)",
+      "allPassed": true,
+      "cases": [
+        {
+          "rms": 1.39,
+          "expected": "A",
+          "got": "A",
+          "pass": true
+        },
+        {
+          "rms": 1.4,
+          "expected": "B",
+          "got": "B",
+          "pass": true
+        },
+        {
+          "rms": 2.79,
+          "expected": "B",
+          "got": "B",
+          "pass": true
+        },
+        {
+          "rms": 2.8,
+          "expected": "C",
+          "got": "C",
+          "pass": true
+        },
+        {
+          "rms": 4.49,
+          "expected": "C",
+          "got": "C",
+          "pass": true
+        },
+        {
+          "rms": 4.5,
+          "expected": "D",
+          "got": "D",
+          "pass": true
+        }
+      ]
+    },
+    "weibullVerification": {
+      "p101CdfAt28450hPct": 53.2,
+      "p101B10LifeHrs": 12282,
+      "medianRankFitDemo": {
+        "beta": 3.732,
+        "eta": 28634.7,
+        "rSquared": 0.9915,
+        "b10Life": 15667,
+        "b50Life": 25955.9,
+        "sampleCount": 10
+      }
+    }
+  },
+  "cwruParity": {
+    "segmentsEvaluated": 22,
+    "runtimeMatches": 21,
+    "runtimeAccuracyPct": 95.45,
+    "maxRmsDiffVsPython": 0.00005,
+    "maxKurtosisDiffVsPython": 0.0046,
+    "avgComputeMsPerSegment": 2.89,
+    "samples": [
+      {
+        "id": "CWRU-97-Normal-0HP",
+        "groundTruth": "Normal",
+        "predicted": "Normal",
+        "confidencePct": 72.6,
+        "match": true,
+        "rmsG": 0.0716,
+        "kurtosis": 2.7,
+        "velRmsMmS": 0.15,
+        "computeMs": 9.89
+      },
+      {
+        "id": "CWRU-98-Normal-1HP",
+        "groundTruth": "Normal",
+        "predicted": "Normal",
+        "confidencePct": 98,
+        "match": true,
+        "rmsG": 0.0614,
+        "kurtosis": 2.84,
+        "velRmsMmS": 0.17,
+        "computeMs": 2.87
+      },
+      {
+        "id": "CWRU-99-Normal-2HP",
+        "groundTruth": "Normal",
+        "predicted": "Normal",
+        "confidencePct": 96.2,
+        "match": true,
+        "rmsG": 0.0584,
+        "kurtosis": 3.04,
+        "velRmsMmS": 0.18,
+        "computeMs": 3.35
+      },
+      {
+        "id": "CWRU-100-Normal-3HP",
+        "groundTruth": "Normal",
+        "predicted": "Normal",
+        "confidencePct": 72.2,
+        "match": true,
+        "rmsG": 0.0581,
+        "kurtosis": 3.15,
+        "velRmsMmS": 0.15,
+        "computeMs": 2.27
+      },
+      {
+        "id": "CWRU-105-IR007-0HP",
+        "groundTruth": "InnerRace",
+        "predicted": "InnerRace",
+        "confidencePct": 99.7,
+        "match": true,
+        "rmsG": 0.2906,
+        "kurtosis": 5.59,
+        "velRmsMmS": 0.22,
+        "computeMs": 2.74
+      },
+      {
+        "id": "CWRU-106-IR007-1HP",
+        "groundTruth": "InnerRace",
+        "predicted": "InnerRace",
+        "confidencePct": 99.6,
+        "match": true,
+        "rmsG": 0.2944,
+        "kurtosis": 5.37,
+        "velRmsMmS": 0.21,
+        "computeMs": 2.68
+      },
+      {
+        "id": "CWRU-118-B007-0HP",
+        "groundTruth": "Ball",
+        "predicted": "Ball",
+        "confidencePct": 94.1,
+        "match": true,
+        "rmsG": 0.1369,
+        "kurtosis": 2.88,
+        "velRmsMmS": 0.15,
+        "computeMs": 3.31
+      },
+      {
+        "id": "CWRU-119-B007-1HP",
+        "groundTruth": "Ball",
+        "predicted": "Ball",
+        "confidencePct": 97.4,
+        "match": true,
+        "rmsG": 0.1363,
+        "kurtosis": 3.05,
+        "velRmsMmS": 0.13,
+        "computeMs": 2.1
+      },
+      {
+        "id": "CWRU-130-OR007-0HP",
+        "groundTruth": "OuterRace",
+        "predicted": "OuterRace",
+        "confidencePct": 100,
+        "match": true,
+        "rmsG": 0.6784,
+        "kurtosis": 7.62,
+        "velRmsMmS": 0.21,
+        "computeMs": 2.18
+      },
+      {
+        "id": "CWRU-131-OR007-1HP",
+        "groundTruth": "OuterRace",
+        "predicted": "OuterRace",
+        "confidencePct": 100,
+        "match": true,
+        "rmsG": 0.596,
+        "kurtosis": 7.53,
+        "velRmsMmS": 0.17,
+        "computeMs": 2.06
+      },
+      {
+        "id": "CWRU-169-IR014-0HP",
+        "groundTruth": "InnerRace",
+        "predicted": "InnerRace",
+        "confidencePct": 99.4,
+        "match": true,
+        "rmsG": 0.217,
+        "kurtosis": 18.75,
+        "velRmsMmS": 0.14,
+        "computeMs": 3.45
+      },
+      {
+        "id": "CWRU-170-IR014-1HP",
+        "groundTruth": "InnerRace",
+        "predicted": "InnerRace",
+        "confidencePct": 99.7,
+        "match": true,
+        "rmsG": 0.1527,
+        "kurtosis": 22.19,
+        "velRmsMmS": 0.13,
+        "computeMs": 2.01
+      },
+      {
+        "id": "CWRU-185-B014-0HP",
+        "groundTruth": "Ball",
+        "predicted": "OuterRace",
+        "confidencePct": 85.6,
+        "match": false,
+        "rmsG": 0.2193,
+        "kurtosis": 7.8,
+        "velRmsMmS": 0.22,
+        "computeMs": 2.01
+      },
+      {
+        "id": "CWRU-186-B014-1HP",
+        "groundTruth": "Ball",
+        "predicted": "Ball",
+        "confidencePct": 99.7,
+        "match": true,
+        "rmsG": 0.121,
+        "kurtosis": 9.72,
+        "velRmsMmS": 0.21,
+        "computeMs": 2.05
+      },
+      {
+        "id": "CWRU-197-OR014-0HP",
+        "groundTruth": "OuterRace",
+        "predicted": "OuterRace",
+        "confidencePct": 88.1,
+        "match": true,
+        "rmsG": 0.1081,
+        "kurtosis": 3.06,
+        "velRmsMmS": 0.15,
+        "computeMs": 2.86
+      },
+      {
+        "id": "CWRU-198-OR014-1HP",
+        "groundTruth": "OuterRace",
+        "predicted": "OuterRace",
+        "confidencePct": 72.9,
+        "match": true,
+        "rmsG": 0.0903,
+        "kurtosis": 2.97,
+        "velRmsMmS": 0.14,
+        "computeMs": 2.02
+      },
+      {
+        "id": "CWRU-209-IR021-0HP",
+        "groundTruth": "InnerRace",
+        "predicted": "InnerRace",
+        "confidencePct": 98.9,
+        "match": true,
+        "rmsG": 0.5161,
+        "kurtosis": 7.19,
+        "velRmsMmS": 0.39,
+        "computeMs": 2.08
+      },
+      {
+        "id": "CWRU-210-IR021-1HP",
+        "groundTruth": "InnerRace",
+        "predicted": "InnerRace",
+        "confidencePct": 98.9,
+        "match": true,
+        "rmsG": 0.4393,
+        "kurtosis": 7.08,
+        "velRmsMmS": 0.27,
+        "computeMs": 4.25
+      },
+      {
+        "id": "CWRU-222-B021-0HP",
+        "groundTruth": "Ball",
+        "predicted": "Ball",
+        "confidencePct": 89.2,
+        "match": true,
+        "rmsG": 0.1184,
+        "kurtosis": 3.58,
+        "velRmsMmS": 0.12,
+        "computeMs": 3.07
+      },
+      {
+        "id": "CWRU-223-B021-1HP",
+        "groundTruth": "Ball",
+        "predicted": "Ball",
+        "confidencePct": 99.4,
+        "match": true,
+        "rmsG": 0.1084,
+        "kurtosis": 3.46,
+        "velRmsMmS": 0.15,
+        "computeMs": 2.09
+      },
+      {
+        "id": "CWRU-234-OR021-0HP",
+        "groundTruth": "OuterRace",
+        "predicted": "OuterRace",
+        "confidencePct": 99.9,
+        "match": true,
+        "rmsG": 0.6275,
+        "kurtosis": 22.41,
+        "velRmsMmS": 0.45,
+        "computeMs": 2.07
+      },
+      {
+        "id": "CWRU-235-OR021-1HP",
+        "groundTruth": "OuterRace",
+        "predicted": "OuterRace",
+        "confidencePct": 93.2,
+        "match": true,
+        "rmsG": 0.5073,
+        "kurtosis": 24.1,
+        "velRmsMmS": 0.41,
+        "computeMs": 2.06
+      }
+    ]
+  },
+  "dist": {
+    "totalMB": 67.81,
+    "modelsMB": 64.72,
+    "webAppMB": 3.09,
+    "jsTotalKB": 1826.9,
+    "cssTotalKB": 39.4,
+    "fileCount": 26,
+    "files": [
+      {
+        "path": "models/ROB-001.glb",
+        "bytes": 41005048
+      },
+      {
+        "path": "models/P-101.glb",
+        "bytes": 11557740
+      },
+      {
+        "path": "models/COMP-201.glb",
+        "bytes": 9642412
+      },
+      {
+        "path": "models/CNC-001.glb",
+        "bytes": 5658604
+      },
+      {
+        "path": "wcnc_cover.png",
+        "bytes": 1325395
+      },
+      {
+        "path": "assets/three-vendor-DwTpLhn7.js",
+        "bytes": 588066
+      },
+      {
+        "path": "assets/charts-vendor-DNcnTJVK.js",
+        "bytes": 432164
+      },
+      {
+        "path": "assets/DigitalTwin-CJPpp8bS.js",
+        "bytes": 227141
+      },
+      {
+        "path": "assets/index-5OuK63MH.js",
+        "bytes": 223695
+      },
+      {
+        "path": "assets/motion-vendor-BQfMDADE.js",
+        "bytes": 129614
+      },
+      {
+        "path": "assets/transformerCAD-CSHcz1dK.js",
+        "bytes": 94375
+      },
+      {
+        "path": "assets/react-vendor-_pdJp_uG.js",
+        "bytes": 49323
+      },
+      {
+        "path": "assets/index-D3Z7D87W.css",
+        "bytes": 40344
+      },
+      {
+        "path": "assets/WorkOrders-LJ8fdDpD.js",
+        "bytes": 28158
+      },
+      {
+        "path": "assets/icons-vendor-Di4kN36s.js",
+        "bytes": 26911
+      },
+      {
+        "path": "assets/FactoryOverview-C-tn3p8j.js",
+        "bytes": 25240
+      },
+      {
+        "path": "assets/IndustrialGateway-Cz9NXnuX.js",
+        "bytes": 10110
+      },
+      {
+        "path": "assets/Lifecycle-BKK2Nk_E.js",
+        "bytes": 9947
+      },
+      {
+        "path": "assets/Reliability-Bv2QgiiA.js",
+        "bytes": 9893
+      },
+      {
+        "path": "assets/Predictions-DftxtDT9.js",
+        "bytes": 8273
+      },
+      {
+        "path": "icons.svg",
+        "bytes": 5031
+      },
+      {
+        "path": "assets/AssetQRCodeModal-m9MhI_dI.js",
+        "bytes": 4893
+      },
+      {
+        "path": "assets/index-Dkx3zRLQ.js",
+        "bytes": 2976
+      },
+      {
+        "path": "index.html",
+        "bytes": 1251
+      },
+      {
+        "path": "404.html",
+        "bytes": 722
+      },
+      {
+        "path": "favicon.svg",
+        "bytes": 518
+      }
+    ]
+  },
+  "api": {
+    "endpoints": [
+      {
+        "endpoint": "/api/health",
+        "method": "GET",
+        "status": 200,
+        "bytes": 202,
+        "n": 15,
+        "avgMs": 3.42,
+        "minMs": 2.17,
+        "p50Ms": 3.04,
+        "p95Ms": 5.89,
+        "p99Ms": 5.89,
+        "maxMs": 5.9
+      },
+      {
+        "endpoint": "/api/factory/overview",
+        "method": "GET",
+        "status": 200,
+        "bytes": 10732,
+        "n": 15,
+        "avgMs": 3.53,
+        "minMs": 2.94,
+        "p50Ms": 3.55,
+        "p95Ms": 4.16,
+        "p99Ms": 4.16,
+        "maxMs": 4.21
+      },
+      {
+        "endpoint": "/api/machines",
+        "method": "GET",
+        "status": 200,
+        "bytes": 61340,
+        "n": 15,
+        "avgMs": 4.49,
+        "minMs": 3.69,
+        "p50Ms": 4.39,
+        "p95Ms": 5.4,
+        "p99Ms": 5.4,
+        "maxMs": 5.86
+      },
+      {
+        "endpoint": "/api/telemetry/P-101",
+        "method": "GET",
+        "status": 200,
+        "bytes": 13172,
+        "n": 15,
+        "avgMs": 2.87,
+        "minMs": 2.52,
+        "p50Ms": 2.66,
+        "p95Ms": 3.5,
+        "p99Ms": 3.5,
+        "maxMs": 4.29
+      },
+      {
+        "endpoint": "/api/analytics/fft/P-101",
+        "method": "GET",
+        "status": 200,
+        "bytes": 4671,
+        "n": 15,
+        "avgMs": 6.84,
+        "minMs": 3.44,
+        "p50Ms": 6.23,
+        "p95Ms": 10.76,
+        "p99Ms": 10.76,
+        "maxMs": 12.1
+      },
+      {
+        "endpoint": "/api/analytics/curves/P-101",
+        "method": "GET",
+        "status": 200,
+        "bytes": 2775,
+        "n": 15,
+        "avgMs": 1.92,
+        "minMs": 1.81,
+        "p50Ms": 1.88,
+        "p95Ms": 2.07,
+        "p99Ms": 2.07,
+        "maxMs": 2.12
+      },
+      {
+        "endpoint": "/api/cwru/segments",
+        "method": "GET",
+        "status": 200,
+        "bytes": 5332,
+        "n": 15,
+        "avgMs": 2.05,
+        "minMs": 1.48,
+        "p50Ms": 1.78,
+        "p95Ms": 3.28,
+        "p99Ms": 3.28,
+        "maxMs": 3.72
+      },
+      {
+        "endpoint": "/api/cwru/analyze/CWRU-130-OR007-0HP",
+        "method": "GET",
+        "status": 200,
+        "bytes": 21488,
+        "n": 15,
+        "avgMs": 6.6,
+        "minMs": 5.05,
+        "p50Ms": 5.82,
+        "p95Ms": 9.66,
+        "p99Ms": 9.66,
+        "maxMs": 12.18
+      },
+      {
+        "endpoint": "/api/validation/cwru",
+        "method": "GET",
+        "status": 200,
+        "bytes": 24702,
+        "n": 15,
+        "avgMs": 2.1,
+        "minMs": 1.75,
+        "p50Ms": 1.91,
+        "p95Ms": 2.61,
+        "p99Ms": 2.61,
+        "maxMs": 3.29
+      },
+      {
+        "endpoint": "/api/predictions",
+        "method": "GET",
+        "status": 200,
+        "bytes": 15189,
+        "n": 15,
+        "avgMs": 2.56,
+        "minMs": 2.32,
+        "p50Ms": 2.44,
+        "p95Ms": 2.99,
+        "p99Ms": 2.99,
+        "maxMs": 3.02
+      },
+      {
+        "endpoint": "/api/reliability?days=30",
+        "method": "GET",
+        "status": 200,
+        "bytes": 51859,
+        "n": 15,
+        "avgMs": 5.12,
+        "minMs": 4.18,
+        "p50Ms": 4.85,
+        "p95Ms": 6.38,
+        "p99Ms": 6.38,
+        "maxMs": 7.81
+      },
+      {
+        "endpoint": "/api/reliability",
+        "method": "GET",
+        "status": 200,
+        "bytes": 131791,
+        "n": 15,
+        "avgMs": 9.49,
+        "minMs": 7.85,
+        "p50Ms": 9.29,
+        "p95Ms": 10.87,
+        "p99Ms": 10.87,
+        "maxMs": 11.11
+      },
+      {
+        "endpoint": "/api/work-orders",
+        "method": "GET",
+        "status": 200,
+        "bytes": 5407,
+        "n": 15,
+        "avgMs": 2.22,
+        "minMs": 1.75,
+        "p50Ms": 2.16,
+        "p95Ms": 2.73,
+        "p99Ms": 2.73,
+        "maxMs": 3.37
+      },
+      {
+        "endpoint": "/api/gateway/snapshot",
+        "method": "GET",
+        "status": 200,
+        "bytes": 3086,
+        "n": 15,
+        "avgMs": 2.22,
+        "minMs": 1.94,
+        "p50Ms": 2.08,
+        "p95Ms": 2.76,
+        "p99Ms": 2.76,
+        "maxMs": 2.94
+      },
+      {
+        "endpoint": "/api/what-if/P-101 (MC=1000)",
+        "method": "POST",
+        "status": 200,
+        "bytes": 596,
+        "n": 10,
+        "avgMs": 13.41,
+        "minMs": 4.26,
+        "p50Ms": 5.5,
+        "p95Ms": 6.26,
+        "p99Ms": 6.26,
+        "maxMs": 85.22
+      }
+    ],
+    "sampleWhatIfPumpStress": {
+      "machineId": "P-101",
+      "baseRUL": 21,
+      "isStaticAsset": false,
+      "nominalRpm": 1450,
+      "wearAcceleration": 4.97,
+      "projectedTemp": 96.5,
+      "adjustedRUL": 5,
+      "projectedRisk": 98,
+      "assessment": "At 125% load and 1750 RPM, wear accelerates 4.97x (96.5°C). Monte Carlo P10–P90 RUL: 5–5 days (median 5 days).",
+      "physicsModel": "Archard Wear (V = K·W·s/H) + ISO 281 L10h (p=10/3)",
+      "arrheniusAgingFactor": null,
+      "archardWearMm3PerHr": 10.3493,
+      "monteCarlo": {
+        "trials": 1000,
+        "seed": 61853,
+        "meanDays": 5.1,
+        "stdDevDays": 0.3,
+        "p10Days": 5,
+        "p50Days": 5,
+        "p90Days": 5,
+        "uncertaintyInputs": "load ±5%, ambient ±2°C, lube ±8%, wear K ±10%"
+      }
+    },
+    "sampleWhatIfXfmrArrhenius": {
+      "machineId": "XFMR-302",
+      "baseRUL": 277,
+      "isStaticAsset": true,
+      "nominalRpm": 1450,
+      "wearAcceleration": 20,
+      "projectedTemp": 118.8,
+      "adjustedRUL": 14,
+      "projectedRisk": 98,
+      "assessment": "At 120% load, wear accelerates 20x (118.8°C). Monte Carlo P10–P90 RUL: 14–32 days (median 14 days).",
+      "physicsModel": "IEEE C57.91 / IEC 60076-7 Arrhenius Insulation Aging",
+      "arrheniusAgingFactor": 2.408,
+      "archardWearMm3PerHr": null,
+      "monteCarlo": {
+        "trials": 1000,
+        "seed": 52141,
+        "meanDays": 19.3,
+        "stdDevDays": 10.9,
+        "p10Days": 14,
+        "p50Days": 14,
+        "p90Days": 32,
+        "uncertaintyInputs": "load ±5%, ambient ±2°C, lube ±8%, wear K ±10%"
+      }
+    }
+  }
+}

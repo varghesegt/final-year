@@ -48,85 +48,83 @@ export function MaintenanceCalendar({ workOrders = [] }) {
         </div>
       </div>
 
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
-        gap: '6px'
-      }}>
-        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => (
-          <div key={d} style={{
-            textAlign: 'center',
-            fontSize: '11px',
-            fontWeight: 600,
-            color: 'var(--text-muted)',
-            padding: '4px 0'
-          }}>
-            {d}
-          </div>
-        ))}
-
-        {Array.from({ length: firstWeekday }).map((_, i) => (
-          <div key={`empty-${i}`} />
-        ))}
-
-        {days.map(day => {
-          const dayEvents = events[day] || [];
-          const isToday = day === todayDate;
-
-          return (
-            <div
-              key={day}
-              style={{
-                background: isToday ? 'var(--accent-blue-soft)' : 'var(--bg-tertiary)',
-                border: `1px solid ${isToday ? '#bfdbfe' : 'var(--border-subtle)'}`,
-                borderRadius: 'var(--radius-sm)',
-                minHeight: '72px',
-                padding: '6px',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between'
-              }}
-            >
-              <div style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                fontSize: '11px',
-                fontWeight: isToday ? 700 : 500,
-                color: isToday ? 'var(--accent-blue)' : 'var(--text-secondary)'
-              }}>
-                <span>{day}</span>
-                {isToday && <span style={{ fontSize: '10px' }}>Today</span>}
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                {dayEvents.map((ev, idx) => (
-                  <div
-                    key={idx}
-                    title={`${ev.title} (${ev.tech})`}
-                    style={{
-                      fontSize: '10px',
-                      padding: '2px 5px',
-                      borderRadius: '3px',
-                      background: 'var(--bg-primary)',
-                      border: '1px solid var(--border-subtle)',
-                      borderLeft: `2px solid ${
-                        ev.type === 'completed' ? 'var(--status-healthy)'
-                          : ev.type === 'planned' ? 'var(--status-warning)'
-                          : 'var(--status-critical)'
-                      }`,
-                      color: 'var(--text-primary)',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis'
-                    }}
-                  >
-                    {ev.title}
-                  </div>
-                ))}
-              </div>
+      <div className="calendar-scroll-wrap">
+        <div className="calendar-grid">
+          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => (
+            <div key={d} style={{
+              textAlign: 'center',
+              fontSize: '11px',
+              fontWeight: 600,
+              color: 'var(--text-muted)',
+              padding: '4px 0'
+            }}>
+              {d}
             </div>
-          );
-        })}
+          ))}
+
+          {Array.from({ length: firstWeekday }).map((_, i) => (
+            <div key={`empty-${i}`} />
+          ))}
+
+          {days.map(day => {
+            const dayEvents = events[day] || [];
+            const isToday = day === todayDate;
+
+            return (
+              <div
+                key={day}
+                style={{
+                  background: isToday ? 'var(--accent-blue-soft)' : 'var(--bg-tertiary)',
+                  border: `1px solid ${isToday ? '#bfdbfe' : 'var(--border-subtle)'}`,
+                  borderRadius: 'var(--radius-sm)',
+                  minHeight: '72px',
+                  padding: '6px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between'
+                }}
+              >
+                <div style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  fontSize: '11px',
+                  fontWeight: isToday ? 700 : 500,
+                  color: isToday ? 'var(--accent-blue)' : 'var(--text-secondary)'
+                }}>
+                  <span>{day}</span>
+                  {isToday && <span style={{ fontSize: '10px' }}>Today</span>}
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                  {dayEvents.map((ev, idx) => (
+                    <div
+                      key={idx}
+                      title={`${ev.title} (${ev.tech})`}
+                      style={{
+                        fontSize: '10px',
+                        padding: '2px 5px',
+                        borderRadius: '3px',
+                        background: 'var(--bg-primary)',
+                        border: '1px solid var(--border-subtle)',
+                        borderLeft: `2px solid ${
+                          ev.type === 'completed' ? 'var(--status-healthy)'
+                            : ev.type === 'planned' ? 'var(--status-warning)'
+                            : 'var(--status-critical)'
+                        }`,
+                        color: 'var(--text-primary)',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis'
+                      }}
+                    >
+                      {ev.title}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

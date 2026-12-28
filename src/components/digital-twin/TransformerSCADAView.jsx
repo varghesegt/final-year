@@ -41,39 +41,21 @@ export function TransformerSCADAView({ sensors, machine }) {
 
   const fansRunning = fanMode === 'FORCED' || (fanMode === 'AUTO' && topOilTemp > 45);
   const dgaCondition = sensors?.dgaCondition || (h2 > 100 || c2h2 > 15 ? 'Condition 3 (Caution)' : h2 > 50 ? 'Condition 2 (Monitor)' : 'Condition 1 (Normal)');
-  const loadPct = Math.min(125, Math.round((activePowerKw / (1000 * powerFactor)) * 100));
+  const safePf = Math.max(0.5, powerFactor || 0.9);
+  const loadPct = Math.min(125, Math.round((activePowerKw / (1000 * safePf)) * 100));
 
   return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      width: '100%',
-      background: 'linear-gradient(180deg, #0b1120 0%, #070d18 100%)',
-      borderRadius: 'var(--radius-lg)',
-      border: '1px solid rgba(245, 158, 11, 0.25)',
-      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
-      overflow: 'hidden',
-      color: '#f8fafc',
-      fontFamily: 'var(--font-sans, system-ui, sans-serif)'
-    }}>
+    <div className="scada-shell">
       {/* Top Substation Header */}
-      <div style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: '14px 20px', background: 'rgba(15, 23, 42, 0.95)',
-        borderBottom: '1px solid rgba(245, 158, 11, 0.2)', flexWrap: 'wrap', gap: '12px'
-      }}>
+      <div className="scada-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{
-            width: '36px', height: '36px', borderRadius: '8px',
-            background: 'linear-gradient(135deg, #d97706 0%, #b45309 100%)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center'
-          }}>
-            <Zap size={20} color="#ffffff" />
+          <div className="scada-icon-badge" style={{ color: '#f59e0b' }}>
+            <Zap size={18} />
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '15px', fontWeight: 700, color: '#ffffff' }}>
-                XFMR-302 • 1000 kVA 11 kV / 415 V Substation Transformer HMI
+              <span style={{ fontSize: '15px', fontWeight: 700, color: 'var(--scada-ink)' }}>
+                XFMR-302 · 1000 kVA 11 kV / 415 V Substation Transformer HMI
               </span>
               <span style={{
                 fontSize: '10px', fontWeight: 700, padding: '2px 8px', borderRadius: '4px',
@@ -294,14 +276,11 @@ export function TransformerSCADAView({ sensors, machine }) {
 
       {/* Component Faceplate Modal */}
       {activeFaceplate && (
-        <div style={{
-          position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.72)', backdropFilter: 'blur(6px)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, padding: '20px'
-        }}>
-          <div style={{
-            width: '100%', maxWidth: '480px', background: '#0f172a', border: '1px solid #f59e0b',
-            borderRadius: '12px', padding: '22px', color: '#f8fafc'
-          }}>
+        <div
+          className="scada-faceplate-overlay"
+          onClick={(e) => { if (e.target === e.currentTarget) setActiveFaceplate(null); }}
+        >
+          <div className="scada-faceplate-dialog">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
               <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 700 }}>
                 {activeFaceplate === 'bushings' && '11 kV Glazed Porcelain Bushings & Arc Horns'}

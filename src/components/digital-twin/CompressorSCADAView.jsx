@@ -58,54 +58,34 @@ export function CompressorSCADAView({ sensors, machine }) {
   };
 
   return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      width: '100%',
-      background: 'linear-gradient(180deg, #0b1120 0%, #070d18 100%)',
-      borderRadius: 'var(--radius-lg)',
-      border: '1px solid rgba(59, 130, 246, 0.25)',
-      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.45)',
-      overflow: 'hidden',
-      color: '#f8fafc',
-      fontFamily: 'var(--font-sans, system-ui, -apple-system, sans-serif)'
-    }}>
+    <div className="scada-shell">
       {/* ── Top Header Ribbon: Machine Identification & Status ── */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '14px 20px',
-        background: 'rgba(15, 23, 42, 0.95)',
-        borderBottom: '1px solid rgba(59, 130, 246, 0.2)',
-        flexWrap: 'wrap',
-        gap: '12px'
-      }}>
+      <div className="scada-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{
-            width: '36px', height: '36px', borderRadius: '8px',
-            background: 'linear-gradient(135deg, #0284c7 0%, #2563eb 100%)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 0 16px rgba(2, 132, 199, 0.4)'
-          }}>
-            <Wind size={20} color="#ffffff" />
+          <div className="scada-icon-badge">
+            <Wind size={18} />
           </div>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '15px', fontWeight: 800, letterSpacing: '0.02em', color: '#ffffff' }}>
-                COMP-201 • Dual-Stage Reciprocating Air Compressor HMI
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '15px', fontWeight: 800, letterSpacing: '0.02em', color: 'var(--scada-ink)' }}>
+                COMP-201 · Dual-Stage Reciprocating Air Compressor HMI
               </span>
               <span style={{
+                display: 'inline-flex', alignItems: 'center', gap: '6px',
                 fontSize: '10px', fontWeight: 700, padding: '2px 8px', borderRadius: '4px',
-                background: isCompressing ? 'rgba(34, 197, 94, 0.15)' : 'rgba(56, 189, 248, 0.15)',
-                color: isCompressing ? '#4ade80' : '#38bdf8',
-                border: `1px solid ${isCompressing ? 'rgba(34, 197, 94, 0.3)' : 'rgba(56, 189, 248, 0.3)'}`
+                background: isCompressing ? 'rgba(16, 185, 129, 0.14)' : 'rgba(56, 189, 248, 0.14)',
+                color: isCompressing ? '#34d399' : '#38bdf8',
+                border: `1px solid ${isCompressing ? 'rgba(16, 185, 129, 0.35)' : 'rgba(56, 189, 248, 0.35)'}`
               }}>
-                {isCompressing ? '● CHARGING (STAGE 1 & 2)' : isUnloaded ? '○ UNLOADED (STANDBY)' : 'IDLE'}
+                <span style={{
+                  width: 6, height: 6, borderRadius: '50%',
+                  background: isCompressing ? '#34d399' : '#38bdf8'
+                }} />
+                {isCompressing ? 'CHARGING (STAGE 1 & 2)' : isUnloaded ? 'UNLOADED (STANDBY)' : 'IDLE'}
               </span>
             </div>
-            <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '2px' }}>
-              Atlas Copco Automan AT Series • 200L ASME Sec VIII Receiver • 5.5 kW TEFC Motor (1450 RPM)
+            <div style={{ fontSize: '11px', color: 'var(--scada-muted)', marginTop: '2px' }}>
+              Atlas Copco Automan AT Series · 200L ASME Sec VIII Receiver · 5.5 kW TEFC Motor (1450 RPM)
             </div>
           </div>
         </div>
@@ -172,8 +152,8 @@ export function CompressorSCADAView({ sensors, machine }) {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'radial-gradient(ellipse at center, rgba(14, 165, 233, 0.04) 0%, transparent 70%)',
-          borderRight: '1px solid rgba(59, 130, 246, 0.15)'
+          background: 'var(--scada-bg)',
+          borderRight: '1px solid var(--scada-border)'
         }}>
           {/* Animated SVG Air Compressor Schematic */}
           <svg viewBox="0 0 800 460" style={{ width: '100%', maxWidth: '720px', height: 'auto' }}>
@@ -290,16 +270,23 @@ export function CompressorSCADAView({ sensors, machine }) {
               {[95, 110, 125, 140, 155].map(y => (
                 <line key={y} x1="205" y1={y} x2="280" y2={y} stroke="#475569" strokeWidth="2" />
               ))}
-              <text x="242" y="105" textAnchor="middle" fill="#f59e0b" fontSize="10" fontWeight="700">STAGE 1</text>
-              <text x="242" y="122" textAnchor="middle" fill="#f8fafc" fontSize="11" fontWeight="700">{stage1Temp.toFixed(1)}°C</text>
 
               {/* Stage 2 HP Cylinder (Right, High Pressure) */}
               <rect x="290" y="95" width="55" height="75" rx="4" fill="url(#castIronGrad)" stroke="#ef4444" strokeWidth="2" />
               {[108, 122, 136, 150].map(y => (
                 <line key={y} x1="285" y1={y} x2="350" y2={y} stroke="#475569" strokeWidth="2" />
               ))}
-              <text x="317" y="118" textAnchor="middle" fill="#ef4444" fontSize="10" fontWeight="700">STAGE 2</text>
-              <text x="317" y="134" textAnchor="middle" fill="#f8fafc" fontSize="11" fontWeight="700">{cylinderTemp.toFixed(1)}°C</text>
+
+              {/* Clear Non-Overlapping Cylinder Temp Badges Above Intercooler */}
+              <line x1="226" y1="80" x2="205" y2="52" stroke="#f59e0b" strokeWidth="1.2" strokeDasharray="3 2" />
+              <rect x="132" y="16" width="102" height="36" rx="5" fill="#111827" stroke="#f59e0b" strokeWidth="1.5" />
+              <text x="183" y="31" textAnchor="middle" fill="#fbbf24" fontSize="9" fontWeight="700">STAGE 1 (LP)</text>
+              <text x="183" y="45" textAnchor="middle" fill="#f8fafc" fontSize="11" fontWeight="700">{stage1Temp.toFixed(1)}°C</text>
+
+              <line x1="332" y1="95" x2="355" y2="52" stroke="#ef4444" strokeWidth="1.2" strokeDasharray="3 2" />
+              <rect x="330" y="16" width="102" height="36" rx="5" fill="#111827" stroke="#ef4444" strokeWidth="1.5" />
+              <text x="381" y="31" textAnchor="middle" fill="#f87171" fontSize="9" fontWeight="700">STAGE 2 (HP)</text>
+              <text x="381" y="45" textAnchor="middle" fill="#f8fafc" fontSize="11" fontWeight="700">{cylinderTemp.toFixed(1)}°C</text>
 
               {/* Copper Intercooler Pipe connecting Stage 1 to Stage 2 */}
               <path
@@ -417,13 +404,7 @@ export function CompressorSCADAView({ sensors, machine }) {
           </div>
 
           {/* Hero KPI Card: Receiver Pressure */}
-          <div style={{
-            background: 'linear-gradient(135deg, rgba(2, 132, 199, 0.15) 0%, rgba(37, 99, 235, 0.08) 100%)',
-            border: '1px solid rgba(56, 189, 248, 0.3)',
-            borderRadius: '10px',
-            padding: '14px',
-            position: 'relative'
-          }}>
+          <div className="scada-card" style={{ padding: '14px', position: 'relative' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
               <span style={{ fontSize: '11px', fontWeight: 600, color: '#93c5fd' }}>AIR TANK PRESSURE</span>
               <Gauge size={15} color="#38bdf8" />
@@ -542,27 +523,11 @@ export function CompressorSCADAView({ sensors, machine }) {
 
       {/* ── Active Component SCADA Faceplate Modal Overlay ── */}
       {activeFaceplate && (
-        <div style={{
-          position: 'fixed',
-          inset: 0,
-          background: 'rgba(0, 0, 0, 0.75)',
-          backdropFilter: 'blur(6px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 9999,
-          padding: '20px'
-        }}>
-          <div style={{
-            width: '100%',
-            maxWidth: '520px',
-            background: '#0f172a',
-            border: '1px solid #38bdf8',
-            borderRadius: '12px',
-            padding: '24px',
-            boxShadow: '0 16px 48px rgba(0,0,0,0.6)',
-            color: '#f8fafc'
-          }}>
+        <div
+          className="scada-faceplate-overlay"
+          onClick={(e) => { if (e.target === e.currentTarget) setActiveFaceplate(null); }}
+        >
+          <div className="scada-faceplate-dialog" style={{ maxWidth: '520px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#38bdf8' }} />

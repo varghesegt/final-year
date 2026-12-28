@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
-import { Bell, ChevronRight, AlertTriangle, Info, X, Menu } from 'lucide-react';
-import { NOTIFICATIONS } from '../../data/factoryData';
+import { useState, useEffect, useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Bell, ChevronRight, AlertTriangle, Info, X, Menu, Cpu } from 'lucide-react';
+import { MACHINES, NOTIFICATIONS } from '../../data/factoryData';
 import {
   fetchNotifications,
   markAllNotificationsRead,
@@ -19,6 +19,8 @@ const PAGE_TITLES = {
   '/gateway': 'Telemetry Gateway',
 };
 
+const ASSET_LIST = Object.values(MACHINES);
+
 function resolvePageTitle(pathname) {
   if (PAGE_TITLES[pathname]) return PAGE_TITLES[pathname];
   const prefix = Object.keys(PAGE_TITLES).find(k => k !== '/' && pathname.startsWith(k));
@@ -27,11 +29,14 @@ function resolvePageTitle(pathname) {
 
 export default function Topbar({ onToggleSidebar = () => {} }) {
   const location = useLocation();
+  const navigate = useNavigate();
   const [time, setTime] = useState(new Date());
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState(NOTIFICATIONS);
   const [backendConnected, setBackendConnected] = useState(false);
   const [toast, setToast] = useState(null);
+  const popoverRef = useRef(null);
+  const toastTimerRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -44,7 +49,8 @@ export default function Topbar({ onToggleSidebar = () => {} }) {
       setNotifications(updatedNotifs);
       if (updatedNotifs.length > 0 && !updatedNotifs[0].read) {
         setToast(updatedNotifs[0]);
-        setTimeout(() => setToast(null), 4000);
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = setTimeout(() => setToast(null), 4000);
       }
     });
     const unsubStream = subscribeToLiveStream((snap) => {
@@ -54,10 +60,29 @@ export default function Topbar({ onToggleSidebar = () => {} }) {
     return () => {
       active = false;
       clearInterval(interval);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
       unsubNotif();
       unsubStream();
     };
   }, []);
+
+  useEffect(() => {
+    if (!showNotifications) return undefined;
+    const handleOutside = (e) => {
+      if (popoverRef.current && !popoverRef.current.contains(e.target)) {
+        setShowNotifications(false);
+      }
+    };
+    const handleKey = (e) => {
+      if (e.key === 'Escape') setShowNotifications(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [showNotifications]);
 
   const handleOpenNotifications = async () => {
     const nextOpen = !showNotifications;
@@ -67,6 +92,9 @@ export default function Topbar({ onToggleSidebar = () => {} }) {
       setNotifications(updated);
     }
   };
+
+  const twinMatch = location.pathname.match(/^\/digital-twin\/([^/]+)/);
+  const currentQuickJump = twinMatch && MACHINES[twinMatch[1]] ? twinMatch[1] : '';
 
   const pageTitle = resolvePageTitle(location.pathname);
   const unreadCount = notifications.filter(n => !n.read).length;
@@ -90,6 +118,26 @@ export default function Topbar({ onToggleSidebar = () => {} }) {
         </div>
 
         <div className="topbar__right">
+          <div className="topbar__quick-jump" title="Jump directly to machine Digital Twin">
+            <Cpu size={13} strokeWidth={1.75} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+            <select
+              aria-label="Quick jump to machine Digital Twin"
+              value={currentQuickJump}
+              onChange={(e) => {
+                if (e.target.value) {
+                  navigate(`/digital-twin/${e.target.value}`);
+                }
+              }}
+            >
+              <option value="" disabled>Jump to Twin…</option>
+              {ASSET_LIST.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.id} — {m.type.toUpperCase()}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div
             className="topbar__status-pill"
             title={backendConnected ? 'Connected to telemetry database' : 'Running with local telemetry'}
@@ -103,12 +151,13 @@ export default function Topbar({ onToggleSidebar = () => {} }) {
             <span>{backendConnected ? 'Telemetry Live' : 'Offline Mode'}</span>
           </div>
 
-          <div style={{ position: 'relative' }}>
+          <div ref={popoverRef} style={{ position: 'relative' }}>
             <button
               className="topbar__alert-btn"
               title="Notifications"
               onClick={handleOpenNotifications}
               aria-label="Notifications"
+              aria-expanded={showNotifications}
             >
               <Bell size={16} strokeWidth={1.75} />
               {unreadCount > 0 && (
@@ -117,18 +166,7 @@ export default function Topbar({ onToggleSidebar = () => {} }) {
             </button>
 
             {showNotifications && (
-              <div style={{
-                position: 'absolute',
-                top: 'calc(100% + 8px)',
-                right: 0,
-                width: '340px',
-                background: 'var(--bg-card)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: 'var(--radius-lg)',
-                boxShadow: 'var(--shadow-lg)',
-                zIndex: 1000,
-                overflow: 'hidden',
-              }}>
+              <div className="topbar__popover" role="dialog" aria-label="Plant notifications">
                 <div style={{
                   padding: '12px 16px',
                   borderBottom: '1px solid var(--border-subtle)',
@@ -150,35 +188,52 @@ export default function Topbar({ onToggleSidebar = () => {} }) {
                       No alerts recorded
                     </div>
                   ) : (
-                    notifications.map((item) => (
-                      <div
-                        key={item.id}
-                        style={{
-                          padding: '12px 16px',
-                          borderBottom: '1px solid var(--border-subtle)',
-                          display: 'flex',
-                          alignItems: 'flex-start',
-                          gap: '12px',
-                          background: item.read ? 'transparent' : 'var(--accent-blue-soft)',
-                        }}
-                      >
-                        {item.severity === 'critical' ? (
-                          <AlertTriangle size={16} strokeWidth={1.75} style={{ color: 'var(--status-critical)', marginTop: 2, flexShrink: 0 }} />
-                        ) : item.severity === 'warning' ? (
-                          <AlertTriangle size={16} strokeWidth={1.75} style={{ color: 'var(--status-warning)', marginTop: 2, flexShrink: 0 }} />
-                        ) : (
-                          <Info size={16} strokeWidth={1.75} style={{ color: 'var(--accent-blue)', marginTop: 2, flexShrink: 0 }} />
-                        )}
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)' }}>
-                            {item.title}
-                          </div>
-                          <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: 2 }}>
-                            {item.machineId ? `${item.machineId} · ` : ''}{item.time}
+                    notifications.map((item) => {
+                      const clickable = Boolean(item.machineId);
+                      return (
+                        <div
+                          key={item.id}
+                          role={clickable ? 'button' : undefined}
+                          tabIndex={clickable ? 0 : undefined}
+                          onClick={clickable ? () => {
+                            setShowNotifications(false);
+                            navigate(`/digital-twin/${item.machineId}`);
+                          } : undefined}
+                          onKeyDown={clickable ? (e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              setShowNotifications(false);
+                              navigate(`/digital-twin/${item.machineId}`);
+                            }
+                          } : undefined}
+                          style={{
+                            padding: '12px 16px',
+                            borderBottom: '1px solid var(--border-subtle)',
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            gap: '12px',
+                            background: item.read ? 'transparent' : 'var(--accent-blue-soft)',
+                            cursor: clickable ? 'pointer' : 'default',
+                          }}
+                        >
+                          {item.severity === 'critical' ? (
+                            <AlertTriangle size={16} strokeWidth={1.75} style={{ color: 'var(--status-critical)', marginTop: 2, flexShrink: 0 }} />
+                          ) : item.severity === 'warning' ? (
+                            <AlertTriangle size={16} strokeWidth={1.75} style={{ color: 'var(--status-warning)', marginTop: 2, flexShrink: 0 }} />
+                          ) : (
+                            <Info size={16} strokeWidth={1.75} style={{ color: 'var(--accent-blue)', marginTop: 2, flexShrink: 0 }} />
+                          )}
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)' }}>
+                              {item.title}
+                            </div>
+                            <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: 2 }}>
+                              {item.machineId ? `${item.machineId} · ` : ''}{item.time}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    ))
+                      );
+                    })
                   )}
                 </div>
               </div>
@@ -197,23 +252,14 @@ export default function Topbar({ onToggleSidebar = () => {} }) {
       </header>
 
       {toast && (
-        <div style={{
-          position: 'fixed',
-          bottom: '24px',
-          right: '24px',
-          zIndex: 9999,
-          background: 'var(--bg-card)',
-          border: '1px solid var(--border-default)',
-          borderLeft: `3px solid ${toast.severity === 'critical' ? 'var(--status-critical)' : 'var(--status-warning)'}`,
-          borderRadius: 'var(--radius-md)',
-          padding: '12px 16px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '12px',
-          boxShadow: 'var(--shadow-lg)',
-        }}>
-          <AlertTriangle size={16} strokeWidth={1.75} style={{ color: toast.severity === 'critical' ? 'var(--status-critical)' : 'var(--status-warning)' }} />
-          <div>
+        <div
+          className="topbar__toast"
+          style={{
+            borderLeft: `3px solid ${toast.severity === 'critical' ? 'var(--status-critical)' : 'var(--status-warning)'}`,
+          }}
+        >
+          <AlertTriangle size={16} strokeWidth={1.75} style={{ color: toast.severity === 'critical' ? 'var(--status-critical)' : 'var(--status-warning)', flexShrink: 0 }} />
+          <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontWeight: 600, fontSize: '13px', color: 'var(--text-primary)' }}>
               {toast.title}
             </div>
@@ -223,7 +269,7 @@ export default function Topbar({ onToggleSidebar = () => {} }) {
           </div>
           <button
             onClick={() => setToast(null)}
-            style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', marginLeft: '8px', display: 'flex' }}
+            className="modal-close-btn"
             aria-label="Dismiss"
           >
             <X size={14} strokeWidth={1.75} />

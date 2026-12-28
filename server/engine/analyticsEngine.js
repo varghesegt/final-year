@@ -5,6 +5,19 @@
    =================================================================== */
 
 import { FAILURE_MODE_LIBRARY, OEE_LOSS_PROFILES } from '../datasets/industrialDatasets.js';
+import {
+  createSeededRng,
+  sampleNormal,
+  computeRealFft,
+  computeEnvelopeSpectrum,
+  classifyIso10816Zone,
+  resolveIsoProfile,
+  weibullCdf,
+  weibullReliability,
+  weibullHazardRate,
+  weibullBxLife,
+  binSpectrumPreservePeaks,
+} from './dspEngine.js';
 
 function noise(amplitude = 1) {
   return (Math.random() - 0.5) * 2 * amplitude;
@@ -299,7 +312,125 @@ export function generateMachineTelemetry(machine) {
   };
 
   baseResult.keyParameters = buildKeyParameters(machine, baseResult);
+  const { channels, diagnosticsSummary, liveSample } = buildIndustrialDatasetPacket(machine, baseResult);
+  baseResult.liveChannels = channels;
+  baseResult.diagnosticsSummary = diagnosticsSummary;
+  baseResult.liveSample = liveSample;
   return baseResult;
+}
+
+function buildIndustrialDatasetPacket(machine, t) {
+  const mkChan = (tag, label, value, unit, min, max, warn, crit, invert = false) => {
+    const val = Number(value) || 0;
+    const span = Math.max(0.01, max - min);
+    const pct = Math.max(4, Math.min(100, Math.round(((val - min) / span) * 100)));
+    const warnPct = warn != null ? Math.max(5, Math.min(95, Math.round(((warn - min) / span) * 100))) : null;
+    let status = 'NORMAL';
+    if (warn != null && crit != null) {
+      if (invert ? val <= crit : val >= crit) status = 'CRITICAL';
+      else if (invert ? val <= warn : val >= warn) status = 'WARNING';
+    }
+    return { tag, label, value: val, unit, min, max, warn, crit, pct, warnPct, status };
+  };
+
+  const timeLabel = new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+  if (machine.id === 'P-101') {
+    const channels = [
+      mkChan('TE-101DE', 'Drive-End Bearing Temp', t.bearingDE.value, '°C', 20, 100, t.bearingDE.warning, t.bearingDE.critical),
+      mkChan('VT-101RMS', 'ISO Vibration RMS', t.vibration.value, 'mm/s', 0, 7, t.vibration.warning, t.vibration.critical),
+      mkChan('VT-101ENV', 'PeakVue Shock Energy', t.vibrationEnvelope.value, 'gE', 0, 4.0, 1.5, 2.8),
+      mkChan('PT-101OUT', 'Discharge Pressure', t.pressure.value, 'bar', 0, 7, 2.4, 1.2, true),
+      mkChan('FT-101', 'Volumetric Flow Rate', t.flowRate.value, 'L/s', 0, 40, 16, 10, true),
+      mkChan('EI-101KW', 'Active Shaft Power', t.activePower.value, 'kW', 0, 18, 13.5, 16.0),
+    ];
+    return {
+      channels,
+      diagnosticsSummary: t.vibrationEnvelope.value > 1.1
+        ? `Early shock impulses (${t.vibrationEnvelope.value} gE) detected on drive-end SKF 6308; thermal rise +${t.deltaT.value}°C within 45°C cap.`
+        : `Hydraulic curve stable at ${t.flowRate.value} L/s with +${t.npshMargin.value} m NPSH margin above cavitation threshold.`,
+      liveSample: { ts: timeLabel, vib: t.vibration.value, env: t.vibrationEnvelope.value, temp: t.bearingDE.value, pwr: t.activePower.value, proc: t.flowRate.value, procLabel: 'Flow L/s' },
+    };
+  }
+
+  if (machine.id === 'CNC-001') {
+    const channels = [
+      mkChan('ST-201', 'Spindle Speed', t.spindleSpeed ?? t.rpm.value, 'RPM', 0, 6000, 4900, 5500),
+      mkChan('TE-201DE', 'Spindle Front Bearing', t.bearingDE.value, '°C', 20, 85, t.bearingDE.warning, t.bearingDE.critical),
+      mkChan('GT-201TIR', 'Dynamic Runout TIR', t.spindleRunout ?? 1.2, 'µm', 0, 10, 4.5, 6.5),
+      mkChan('VT-201Z', 'Axis Vibration RMS', t.vibration.value, 'mm/s', 0, 5, t.vibration.warning, t.vibration.critical),
+      mkChan('PT-201CL', 'Coolant Pressure', t.coolantPressure ?? 4.1, 'bar', 0, 6, 3.0, 2.0, true),
+      mkChan('IT-201LD', 'Spindle Torque Load', t.spindleLoad ?? 60, '%', 0, 100, 82, 92),
+    ];
+    return {
+      channels,
+      diagnosticsSummary: `ISO 40 spindle tracking ${t.spindleRunout ?? 1.2} µm runout with Z-axis thermal drift at +${t.thermalDriftZ ?? 2.0} µm.`,
+      liveSample: { ts: timeLabel, vib: t.vibration.value, env: t.vibrationEnvelope.value, temp: t.bearingDE.value, pwr: t.activePower.value, proc: t.spindleLoad ?? 60, procLabel: 'Load %' },
+    };
+  }
+
+  if (machine.id === 'COMP-201') {
+    const channels = [
+      mkChan('PT-301RX', 'ASME Receiver Pressure', t.tankPressure ?? t.pressure.value, 'bar', 0, 10, 5.8, 5.0, true),
+      mkChan('TE-301S1', 'Stage-1 Discharge Temp', t.stage1Temp ?? 68, '°C', 20, 110, 88, 98),
+      mkChan('DP-301SP', 'Separator Filter ΔP', t.separatorDeltaP ?? 0.25, 'bar', 0, 1.4, 0.75, 1.0),
+      mkChan('FT-301FAD', 'Free Air Delivery', t.airDeliveryFAD ?? 830, 'L/min', 400, 1000, 680, 580, true),
+      mkChan('VT-301CR', 'Crankcase Vibration', t.vibration.value, 'mm/s', 0, 7, t.vibration.warning, t.vibration.critical),
+      mkChan('EI-301KW', 'Motor Active Load', t.activePower.value, 'kW', 0, 30, 24, 27),
+    ];
+    return {
+      channels,
+      diagnosticsSummary: `Two-stage compression delivering ${t.airDeliveryFAD ?? 830} L/min FAD at +${t.dewPoint ?? 3.2}°C pressure dew point.`,
+      liveSample: { ts: timeLabel, vib: t.vibration.value, env: t.vibrationEnvelope.value, temp: t.stage1Temp ?? 68, pwr: t.activePower.value, proc: t.tankPressure ?? 7.2, procLabel: 'Tank bar' },
+    };
+  }
+
+  if (machine.id === 'CONV-401') {
+    const channels = [
+      mkChan('ST-401VFD', 'Belt Linear Speed', t.beltSpeedMps ?? 1.42, 'm/s', 0, 2.2, 1.9, 2.1),
+      mkChan('WT-401TN', 'Belt Preload Tension', t.beltTension ?? 94, '%', 50, 110, 85, 75, true),
+      mkChan('ZT-401SL', 'Gearmotor Slip', t.motorSlip ?? 2.3, '%', 0, 6, 3.6, 4.8),
+      mkChan('TE-401DE', 'Timken DE Bearing', t.bearingDE.value, '°C', 20, 90, t.bearingDE.warning, t.bearingDE.critical),
+      mkChan('VT-401HD', 'Head Pulley Vibration', t.vibration.value, 'mm/s', 0, 6, t.vibration.warning, t.vibration.critical),
+      mkChan('VT-401PK', 'PeakVue Bearing Env', t.vibrationEnvelope.value, 'gE', 0, 4.0, 1.5, 2.8),
+    ];
+    return {
+      channels,
+      diagnosticsSummary: `Belt tracking at ${t.beltTension ?? 94}% tension with ${t.motorSlip ?? 2.3}% VFD slip and ${t.vibration.value} mm/s head bearing vibration.`,
+      liveSample: { ts: timeLabel, vib: t.vibration.value, env: t.vibrationEnvelope.value, temp: t.bearingDE.value, pwr: t.activePower.value, proc: t.beltTension ?? 94, procLabel: 'Tension %' },
+    };
+  }
+
+  if (machine.id === 'XFMR-302') {
+    const channels = [
+      mkChan('EI-302KW', 'Substation Load (11kV)', t.activePower.value, 'kW', 0, 1000, 850, 950),
+      mkChan('TE-302TO', 'Top Mineral Oil Temp', t.topOilTemp ?? 48, '°C', 20, 105, 75, 88),
+      mkChan('TE-302HS', 'Winding Hotspot RTD', t.windingHotspotTemp ?? 58, '°C', 20, 120, 90, 105),
+      mkChan('AT-302H2', 'DGA Hydrogen (H₂)', t.hydrogenGas ?? 24, 'ppm', 0, 180, 75, 120),
+      mkChan('QT-302BD', 'Dielectric Breakdown', t.breakdownVoltage ?? 60, 'kV', 15, 75, 40, 32, true),
+      mkChan('AT-302MO', 'Oil Moisture (H₂O)', t.moisturePpm ?? 13, 'ppm', 0, 45, 25, 35),
+    ];
+    return {
+      channels,
+      diagnosticsSummary: `IEEE C57.104 ${t.dgaCondition || 'Condition 1'}: Top oil ${t.topOilTemp ?? 48}°C, hotspot ${t.windingHotspotTemp ?? 58}°C, dielectric strength ${t.breakdownVoltage ?? 60} kV.`,
+      liveSample: { ts: timeLabel, vib: t.vibration.value, env: t.vibrationEnvelope.value, temp: t.topOilTemp ?? 48, pwr: t.activePower.value, proc: t.windingHotspotTemp ?? 58, procLabel: 'Hotspot °C' },
+    };
+  }
+
+  // ROB-001
+  const channels = [
+    mkChan('WT-601PY', 'Active End Payload', t.activePayload ?? 142, 'kg', 0, 210, 185, 200),
+    mkChan('ST-601TCP', 'TCP Path Velocity', t.tcpVelocity ?? 1260, 'mm/s', 0, 1800, 1600, 1750),
+    mkChan('GT-601BL', 'J2 Harmonic Backlash', t.harmonicBacklash ?? 0.42, 'arcmin', 0, 2.0, 0.85, 1.3),
+    mkChan('TE-601J2', 'J2 Servo Winding', t.servoTemps?.j2 ?? 53, '°C', 20, 85, 68, 78),
+    mkChan('PT-601GR', 'Gripper Air Clamp', t.gripperPressure ?? 6.2, 'bar', 0, 8, 5.2, 4.4, true),
+    mkChan('EI-601KW', 'Controller Drive Load', t.activePower.value, 'kW', 0, 20, 16, 18),
+  ];
+  return {
+    channels,
+    diagnosticsSummary: `ISO 9283 repeatability ±${t.repeatability ?? 0.02} mm at ${t.cycleTime ?? 14.1}s cycle time; J2 harmonic backlash ${t.harmonicBacklash ?? 0.42} arcmin.`,
+    liveSample: { ts: timeLabel, vib: t.vibration.value, env: t.vibrationEnvelope.value, temp: t.servoTemps?.j2 ?? 53, pwr: t.activePower.value, proc: Math.round((t.tcpVelocity ?? 1260) / 10) / 10, procLabel: 'TCP cm/s' },
+  };
 }
 
 function buildKeyParameters(machine, t) {
@@ -527,27 +658,91 @@ export function computeReliability(machine) {
   };
 }
 
-export function computeWhatIf(machine, baseRul, { rpm = 1450, ambientTemp = 32, loadPercent = 100, lubrication = 'good' }) {
+export function computeWhatIf(machine, baseRul, { rpm = 1450, ambientTemp = 32, loadPercent = 100, lubrication = 'good', mcTrials = 1000 }) {
   const isStaticAsset = machine?.id === 'XFMR-302' || machine?.ratedRpm === 0;
   const lubeFactor = lubrication === 'poor' ? 0.6 : lubrication === 'good' ? 1.0 : 1.35;
   const nominalRpm = machine?.ratedRpm > 0 ? machine.ratedRpm : 1450;
-  const speedRatio = isStaticAsset ? 1.0 : rpm / nominalRpm;
-  const loadRatio = loadPercent / 100;
+  const bearingSpec = String(machine?.bearingSpec || '');
+  const isRollerBearing = /\b(NU|NJ|NUP|222|223|302|320|322)\b/i.test(bearingSpec);
+  const isoExponentP = isRollerBearing ? (10 / 3) : 3.0; // ISO 281:2007 exponent p
 
-  const wearAcceleration = isStaticAsset
-    ? Math.round((Math.pow(loadRatio, 1.8) * Math.pow(2, (ambientTemp - 32) / 12) / lubeFactor) * 100) / 100
-    : Math.round((Math.pow(loadRatio, 2.5) * Math.pow(speedRatio, 1.4) / lubeFactor) * 100) / 100;
+  // Archard sliding-wear reference parameters (52100 bearing steel, normalized against nominal)
+  const steelHardnessPa = 7.0e9; // ~7 GPa (~62 HRC)
+  const nominalLoadN = 1200 + (machine?.ratedPowerKw || 11) * 180;
+  const nominalSlipVelMs = isStaticAsset ? 0 : (Math.PI * 0.065 * nominalRpm) / 60;
+  const kWearRef = lubrication === 'poor' ? 8.5e-7 : lubrication === 'good' ? 2.5e-7 : 1.2e-7;
 
-  const projectedTemp = isStaticAsset
-    ? Math.round((ambientTemp + 24 * Math.pow(loadRatio, 1.6) * (lubrication === 'poor' ? 1.35 : 1.0)) * 10) / 10
-    : Math.round((ambientTemp + 20 * speedRatio + 18 * loadRatio * (lubrication === 'poor' ? 1.4 : 1.0)) * 10) / 10;
+  const evalSingle = (rVal, ambVal, loadPctVal, lubeVal, wearMult = 1.0) => {
+    const loadRatio = Math.max(0.25, loadPctVal / 100);
+    const speedRatio = isStaticAsset ? 1.0 : Math.max(0.25, rVal / nominalRpm);
 
+    if (isStaticAsset) {
+      // IEEE C57.91 / IEC 60076-7 Arrhenius insulation aging factor F_AA relative to 110 C (383 K)
+      const oilTempRise = 35 * Math.pow(loadRatio, 1.6);
+      const hotSpotRise = 23 * Math.pow(loadRatio, 1.8) * (lubrication === 'poor' ? 1.25 : lubrication === 'premium' ? 0.92 : 1.0);
+      const hotSpotC = ambVal + oilTempRise + hotSpotRise;
+      const faa = Math.exp((15000 / 383) - (15000 / (hotSpotC + 273)));
+      const faaRef = Math.exp((15000 / 383) - (15000 / ((32 + 35 + 23) + 273)));
+      const accel = Math.max(0.15, Math.min(20, (faa / Math.max(1e-6, faaRef)) * (1 / lubeVal) * wearMult));
+      return { accel, temp: hotSpotC, faa, archardVolMm3Hr: 0 };
+    }
+
+    // Rotating asset: Archard wear volume rate V_dot = K * W * v / H combined with ISO 281 L10h scaling
+    const actualLoadN = nominalLoadN * loadRatio;
+    const actualVelMs = nominalSlipVelMs * speedRatio;
+    const archardVolMm3Hr = (kWearRef * wearMult * actualLoadN * actualVelMs * 3600 / steelHardnessPa) * 1e9;
+    const nominalArchardVol = (2.5e-7 * nominalLoadN * nominalSlipVelMs * 3600 / steelHardnessPa) * 1e9;
+    const archardRatio = archardVolMm3Hr / Math.max(1e-9, nominalArchardVol);
+
+    // ISO 281:2007 inverse life acceleration: (n / n0) * (P / P0)^p / a_ISO
+    const iso281Accel = speedRatio * Math.pow(loadRatio, isoExponentP) / lubeVal;
+    const thermalBias = ambVal > 35 ? 1 + (ambVal - 35) * 0.015 : 1.0;
+    const accel = Math.max(0.15, Math.min(25, ((iso281Accel * 0.7) + (archardRatio * 0.3)) * thermalBias * wearMult));
+    const temp = ambVal + 20 * speedRatio + 18 * loadRatio * (lubrication === 'poor' ? 1.35 : 1.0);
+    return { accel, temp, faa: null, archardVolMm3Hr };
+  };
+
+  const nominal = evalSingle(rpm, ambientTemp, loadPercent, lubeFactor, 1.0);
+  const wearAcceleration = Math.round(nominal.accel * 100) / 100;
+  const projectedTemp = Math.round(nominal.temp * 10) / 10;
   const adjustedRUL = Math.max(5, Math.round(baseRul / Math.max(0.2, wearAcceleration)));
+
+  // Seeded Monte Carlo Uncertainty Simulation (N trials)
+  const nTrials = Math.min(5000, Math.max(100, Number(mcTrials) || 1000));
+  const seed = (rpm * 31 + Math.round(ambientTemp) * 97 + Math.round(loadPercent) * 13 + (lubrication.charCodeAt(0) * 17)) >>> 0;
+  const rng = createSeededRng(seed);
+  const rulSamples = new Float64Array(nTrials);
+  let sumRul = 0;
+
+  for (let i = 0; i < nTrials; i++) {
+    const loadNoise = Math.max(30, loadPercent * (1 + sampleNormal(rng) * 0.05));
+    const ambNoise = ambientTemp + sampleNormal(rng) * 2.0;
+    const lubeNoise = Math.max(0.35, lubeFactor * (1 + sampleNormal(rng) * 0.08));
+    const wearNoise = Math.max(0.6, 1 + sampleNormal(rng) * 0.10);
+    const sample = evalSingle(rpm, ambNoise, loadNoise, lubeNoise, wearNoise);
+    const r = Math.max(5, baseRul / Math.max(0.2, sample.accel));
+    rulSamples[i] = r;
+    sumRul += r;
+  }
+
+  rulSamples.sort();
+  const meanRul = sumRul / nTrials;
+  let varSum = 0;
+  for (let i = 0; i < nTrials; i++) {
+    const d = rulSamples[i] - meanRul;
+    varSum += d * d;
+  }
+  const stdDevRul = Math.sqrt(varSum / nTrials);
+  const q = (p) => rulSamples[Math.min(nTrials - 1, Math.max(0, Math.floor(p * (nTrials - 1))))];
+  const p10 = Math.round(q(0.10));
+  const p50 = Math.round(q(0.50));
+  const p90 = Math.round(q(0.90));
+
   const projectedRisk = Math.min(98, Math.max(5, Math.round((wearAcceleration * 28 + (projectedTemp > 75 ? 30 : 0)) * 10) / 10));
 
   const assessment = wearAcceleration > 1.5
-    ? `At ${loadPercent}% load${isStaticAsset ? '' : ` and ${rpm} RPM`}, wear increases ${wearAcceleration}x (${projectedTemp}°C). Reduce load or plan maintenance within ${adjustedRUL} days.`
-    : `Operating conditions remain safe with an estimated ${adjustedRUL} days remaining service life.`;
+    ? `At ${loadPercent}% load${isStaticAsset ? '' : ` and ${rpm} RPM`}, wear accelerates ${wearAcceleration}x (${projectedTemp}°C). Monte Carlo P10–P90 RUL: ${p10}–${p90} days (median ${p50} days).`
+    : `Operating conditions remain within safe envelope. Monte Carlo P10–P90 RUL: ${p10}–${p90} days (median ${p50} days).`;
 
   return {
     isStaticAsset,
@@ -557,6 +752,21 @@ export function computeWhatIf(machine, baseRul, { rpm = 1450, ambientTemp = 32, 
     adjustedRUL,
     projectedRisk,
     assessment,
+    physicsModel: isStaticAsset
+      ? 'IEEE C57.91 / IEC 60076-7 Arrhenius Insulation Aging'
+      : `Archard Wear (V = K·W·s/H) + ISO 281 L10h (p=${isRollerBearing ? '10/3' : '3'})`,
+    arrheniusAgingFactor: nominal.faa != null ? Math.round(nominal.faa * 1000) / 1000 : null,
+    archardWearMm3PerHr: !isStaticAsset ? Math.round(nominal.archardVolMm3Hr * 10000) / 10000 : null,
+    monteCarlo: {
+      trials: nTrials,
+      seed,
+      meanDays: Math.round(meanRul * 10) / 10,
+      stdDevDays: Math.round(stdDevRul * 10) / 10,
+      p10Days: p10,
+      p50Days: p50,
+      p90Days: p90,
+      uncertaintyInputs: 'load ±5%, ambient ±2°C, lube ±8%, wear K ±10%',
+    },
   };
 }
 
@@ -570,65 +780,86 @@ export function computeFftSpectrum(machine, telemetry) {
   const bearingGeom = parseJsonSafe(machine?.bearingGeometry || machine?.bearingGeometryJson, {});
   const bpfoMult = bearingGeom.bpfoMult || 3.06;
   const bpfiMult = bearingGeom.bpfiMult || 4.94;
+  const bsfMult = bearingGeom.bsfMult || 1.98;
 
   const f1x = isStaticAsset ? 50 : Math.round((rpm / 60) * 10) / 10;
   const f2x = isStaticAsset ? 100 : Math.round(f1x * 2 * 10) / 10;
   const fBPFO = isStaticAsset ? 150 : Math.round(f1x * bpfoMult * 10) / 10;
   const fBPFI = isStaticAsset ? 250 : Math.round(f1x * bpfiMult * 10) / 10;
+  const fBSF = isStaticAsset ? 200 : Math.round(f1x * bsfMult * 10) / 10;
 
-  const maxFreq = isStaticAsset
-    ? 300
-    : Math.max(200, Math.ceil((Math.max(fBPFI, fBPFO) + 40) / 20) * 20);
-  const freqStep = Math.max(2, Math.round(maxFreq / 100));
-  const baseAmp = Math.max(0.2, vibration * 0.38);
-  const sigma = Math.max(1.8, maxFreq * 0.012);
+  // Synthesize deterministic time-domain signal matching machine telemetry RMS, then execute REAL Radix-2 Cooley-Tukey FFT
+  const sampleRateHz = 2048;
+  const nSamples = 2048; // df = 1.0 Hz exactly
+  const signal = new Float64Array(nSamples);
+  const seed = (machine?.id || 'P-101').split('').reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) >>> 0;
+  const rng = createSeededRng(seed);
 
-  const peaks = isStaticAsset
-    ? [
-        { center: 50, weight: 0.45 },
-        { center: 100, weight: 0.75 + degradation * 1.4 },
-        { center: 150, weight: 0.25 + degradation * 0.9 },
-        { center: 250, weight: 0.15 + degradation * 0.5 },
-      ]
-    : [
-        { center: f1x, weight: 0.85 },
-        { center: f2x, weight: 0.30 + degradation * 0.75 },
-        { center: fBPFO, weight: 0.22 + degradation * 1.85 },
-        { center: fBPFI, weight: 0.12 + degradation * 0.95 },
-      ];
+  const rawAmp1 = vibration * 0.58;
+  const rawAmp2 = vibration * (0.24 + degradation * 0.35);
+  const rawAmpBpfo = vibration * (0.14 + degradation * 0.95);
+  const rawAmpBpfi = vibration * (0.08 + degradation * 0.55);
 
-  const spectrum = [];
-  for (let f = 0; f <= maxFreq; f += freqStep) {
-    let amp = 0.06 + ((f * 13) % 7) * 0.005;
-    for (const pk of peaks) {
-      const dist = Math.abs(f - pk.center);
-      if (dist < sigma * 3) {
-        amp += baseAmp * pk.weight * Math.exp(-Math.pow(dist / sigma, 2));
-      }
+  for (let i = 0; i < nSamples; i++) {
+    const t = i / sampleRateHz;
+    let x = rawAmp1 * Math.sin(2 * Math.PI * f1x * t)
+      + rawAmp2 * Math.sin(2 * Math.PI * f2x * t + 0.4)
+      + rawAmpBpfo * Math.sin(2 * Math.PI * fBPFO * t + 1.1)
+      + rawAmpBpfi * Math.sin(2 * Math.PI * fBPFI * t + 0.7)
+      + sampleNormal(rng) * (0.08 + degradation * 0.14);
+
+    // Periodic bearing impact bursts at BPFO modulate carrier when degraded
+    if (!isStaticAsset && degradation > 0.1) {
+      const period = 1 / Math.max(1, fBPFO);
+      const tau = t % period;
+      x += degradation * vibration * 0.9 * Math.exp(-tau * 180) * Math.sin(2 * Math.PI * 620 * tau);
     }
-    spectrum.push({ freq: f, amplitude: Math.round(amp * 100) / 100 });
+    signal[i] = x;
   }
 
-  const peakAmplitude = Math.max(...spectrum.map(d => d.amplitude));
-  const isoSeverity = peakAmplitude > 4.5 ? 'Zone D (Critical)'
-    : peakAmplitude > 2.8 ? 'Zone C (Warning)'
-    : peakAmplitude > 1.4 ? 'Zone B (Satisfactory)' : 'Zone A (Healthy)';
-  const severityVariant = peakAmplitude > 4.5 ? 'critical' : peakAmplitude > 2.8 ? 'warning' : 'healthy';
+  // Normalize signal RMS cleanly to the reported live ISO telemetry RMS (mm/s)
+  let sq = 0;
+  for (let i = 0; i < nSamples; i++) sq += signal[i] * signal[i];
+  const curRms = Math.sqrt(sq / nSamples) || 1;
+  const rmsScale = vibration / curRms;
+  for (let i = 0; i < nSamples; i++) signal[i] *= rmsScale;
+
+  const fft = computeRealFft(signal, sampleRateHz, { window: 'hann', removeDc: true });
+  const env = computeEnvelopeSpectrum(signal, sampleRateHz, 420, 880);
+  const maxFreq = isStaticAsset
+    ? 300
+    : Math.max(220, Math.ceil((Math.max(fBPFI, fBPFO) + 45) / 20) * 20);
+
+  const spectrum = binSpectrumPreservePeaks(fft.freqs, fft.amplitudes, maxFreq, 120);
+  const peakAmplitude = Math.round(Math.max(...spectrum.map(d => d.amplitude)) * 100) / 100;
+
+  // Consistent ISO 10816-3 classification using telemetry RMS and machine's actual ISO class (inclusive >=)
+  const isoProfile = resolveIsoProfile(machine?.isoClass, machine?.ratedPowerKw);
+  const isoResult = classifyIso10816Zone(vibration, isoProfile);
 
   return {
     machineId: machine.id,
     isStaticAsset,
+    dataSource: 'physics-synthesized-waveform',
+    dspMethod: 'Cooley-Tukey Radix-2 FFT (Hann window, N=2048, fs=2048 Hz)',
+    parsevalRelError: fft.parsevalRelError,
+    envelopeRms: Math.round(env.envelopeRms * 1000) / 1000,
+    velocityRmsMmS: vibration,
     title: isStaticAsset ? 'Core Magnetostriction Spectrum (50 Hz)' : 'Vibration Frequency Spectrum (ISO 10816-3)',
     subtitle: isStaticAsset
-      ? '50 Hz Fundamental · 100 Hz Core Hum · 150 Hz Harmonics'
-      : `Primary Peak ${f1x} Hz · Outer Bearing ${fBPFO} Hz · Inner ${fBPFI} Hz`,
-    isoSeverity,
-    severityVariant,
+      ? 'Real Radix-2 FFT · 50 Hz Fundamental · 100 Hz Core Hum · 150 Hz Harmonics'
+      : `Real Radix-2 FFT · 1X ${f1x} Hz · BPFO ${fBPFO} Hz · BPFI ${fBPFI} Hz`,
+    isoSeverity: isoResult.label,
+    isoZone: isoResult.zone,
+    isoProfile: isoResult.limits.label,
+    severityVariant: isoResult.variant,
+    boundaryOperator: '>= (inclusive lower bound)',
     peakAmplitude,
     markers: [
       { label: isStaticAsset ? '50Hz' : '1X', freq: f1x, color: '#1d4ed8', fullLabel: isStaticAsset ? 'Mains Fundamental' : 'Shaft Unbalance' },
       { label: isStaticAsset ? '100Hz' : '2X', freq: f2x, color: '#b45309', fullLabel: isStaticAsset ? 'Core Hum' : 'Misalignment' },
       { label: isStaticAsset ? '150Hz' : 'BPFO', freq: fBPFO, color: '#b91c1c', fullLabel: isStaticAsset ? 'Core Harmonic' : 'Outer Bearing Race' },
+      ...(isStaticAsset ? [] : [{ label: 'BSF', freq: fBSF, color: '#7c3aed', fullLabel: 'Ball Spin Frequency' }]),
     ],
     spectrum,
   };
@@ -643,10 +874,20 @@ export function computeCurvesAnalysis(machine, telemetry) {
   const step = Math.round(maxT / 14 / 500) * 500 || 2000;
   const weibullPoints = [];
   for (let t = 0; t <= maxT; t += step) {
-    const prob = 1 - Math.exp(-Math.pow(t / eta, beta));
-    weibullPoints.push({ t, probPercent: Math.round(prob * 1000) / 10 });
+    const prob = weibullCdf(t, beta, eta);
+    const rel = weibullReliability(t, beta, eta);
+    const haz = weibullHazardRate(t, beta, eta);
+    weibullPoints.push({
+      t,
+      probPercent: Math.round(prob * 1000) / 10,
+      reliabilityPercent: Math.round(rel * 1000) / 10,
+      hazardPer10kHrs: Math.round(haz * 10000 * 1000) / 1000,
+    });
   }
-  const currentWeibullProb = Math.min(99.9, Math.round((1 - Math.exp(-Math.pow(currentHours / eta, beta))) * 1000) / 10);
+  const currentWeibullProb = Math.min(99.9, Math.round(weibullCdf(currentHours, beta, eta) * 1000) / 10);
+  const currentReliability = Math.round(weibullReliability(currentHours, beta, eta) * 1000) / 10;
+  const b10Life = Math.round(weibullBxLife(beta, eta, 10));
+  const b50Life = Math.round(weibullBxLife(beta, eta, 50));
 
   const flowRate = telemetry?.flowRate?.value ?? 28;
   const healthFactor = Math.max(0.5, (machine?.health ?? 85) / 100);
@@ -668,6 +909,9 @@ export function computeCurvesAnalysis(machine, telemetry) {
       beta,
       eta,
       currentProb: currentWeibullProb,
+      currentReliability,
+      b10Life,
+      b50Life,
       points: weibullPoints,
     },
     hqCurve: {

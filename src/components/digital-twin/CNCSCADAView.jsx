@@ -65,37 +65,15 @@ export function CNCSCADAView({ sensors, machine }) {
   ], [axisX, axisY, targetFeed]);
 
   return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      width: '100%',
-      background: 'linear-gradient(180deg, #0b1120 0%, #070d18 100%)',
-      borderRadius: 'var(--radius-lg)',
-      border: '1px solid rgba(59, 130, 246, 0.25)',
-      boxShadow: '0 8px 32px rgba(0, 0, 0, 0.45)',
-      overflow: 'hidden',
-      color: '#f8fafc',
-      fontFamily: 'var(--font-sans, system-ui, -apple-system, sans-serif)'
-    }}>
+    <div className="scada-shell">
       {/* ── Top Header Ribbon: Machine Identification & Cycle Controls ── */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '12px 20px',
-        background: 'rgba(15, 23, 42, 0.95)',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-        backdropFilter: 'blur(10px)',
-        fontSize: '12px',
-        flexWrap: 'wrap',
-        gap: '12px'
-      }}>
+      <div className="scada-header" style={{ fontSize: '12px' }}>
         {/* Machine Identity */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
           <div style={{
             display: 'flex', alignItems: 'center', gap: '6px',
-            background: 'rgba(59, 130, 246, 0.12)',
-            border: '1px solid rgba(59, 130, 246, 0.3)',
+            background: 'var(--scada-surface)',
+            border: '1px solid var(--scada-border)',
             borderRadius: '6px',
             padding: '4px 10px',
             fontSize: '11px',
@@ -110,14 +88,13 @@ export function CNCSCADAView({ sensors, machine }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{
               width: 9, height: 9, borderRadius: '50%',
-              background: isRunning ? '#10b981' : '#ef4444',
-              boxShadow: isRunning ? '0 0 10px #10b981' : '0 0 10px #ef4444'
+              background: isRunning ? '#10b981' : '#ef4444'
             }} />
-            <span style={{ fontWeight: 700, color: '#f8fafc', letterSpacing: '0.02em' }}>
+            <span style={{ fontWeight: 700, color: 'var(--scada-ink)', letterSpacing: '0.02em' }}>
               {isRunning ? 'CYCLE ACTIVE (AUTOMATIC)' : 'FEED HOLD / STANDBY'}
             </span>
-            <span style={{ color: '#64748b' }}>•</span>
-            <span style={{ color: '#94a3b8', fontSize: '11px', fontFamily: 'var(--font-mono)' }}>
+            <span style={{ color: '#64748b' }}>·</span>
+            <span style={{ color: 'var(--scada-muted)', fontSize: '11px', fontFamily: 'var(--font-mono)' }}>
               PROG: O0824_POCKET_FINISH.NC
             </span>
           </div>
@@ -125,17 +102,17 @@ export function CNCSCADAView({ sensors, machine }) {
 
         {/* Mode Selector & Cycle Button */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <div style={{ display: 'flex', background: '#0b1329', padding: '2px', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.08)' }}>
+          <div style={{ display: 'flex', background: 'var(--scada-bg)', padding: '2px', borderRadius: '6px', border: '1px solid var(--scada-border)' }}>
             {['AUTO', 'MDI', 'JOG'].map(m => (
               <button
                 key={m}
                 onClick={() => setNcMode(m)}
                 style={{
-                  background: ncMode === m ? '#2563eb' : 'transparent',
-                  color: ncMode === m ? '#ffffff' : '#64748b',
+                  background: ncMode === m ? '#1d4ed8' : 'transparent',
+                  color: ncMode === m ? '#ffffff' : '#9ca3af',
                   border: 'none', padding: '4px 10px', borderRadius: '4px',
                   fontSize: '11px', fontWeight: 700, fontFamily: 'var(--font-mono)',
-                  cursor: 'pointer', transition: 'all 0.15s ease'
+                  cursor: 'pointer'
                 }}
               >
                 {m}
@@ -147,11 +124,10 @@ export function CNCSCADAView({ sensors, machine }) {
             onClick={() => setCycleRunning(!cycleRunning)}
             style={{
               display: 'flex', alignItems: 'center', gap: '6px',
-              background: cycleRunning ? '#dc2626' : '#16a34a',
+              background: cycleRunning ? '#dc2626' : '#059669',
               color: '#ffffff', border: 'none',
               padding: '6px 14px', borderRadius: '6px',
-              fontSize: '11px', fontWeight: 700, cursor: 'pointer',
-              boxShadow: cycleRunning ? '0 0 12px rgba(220, 38, 38, 0.4)' : '0 0 12px rgba(22, 163, 74, 0.4)'
+              fontSize: '11px', fontWeight: 700, cursor: 'pointer'
             }}
           >
             <Power size={13} />
@@ -165,22 +141,18 @@ export function CNCSCADAView({ sensors, machine }) {
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))',
         gap: '12px',
-        padding: '16px 20px',
-        background: '#090e1a',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.06)'
+        padding: '14px 18px',
+        background: 'var(--scada-bg)',
+        borderBottom: '1px solid var(--scada-border)'
       }}>
         {/* Card 1: Spindle Speed */}
-        <div style={{
-          background: 'rgba(15, 23, 42, 0.8)',
-          border: '1px solid rgba(59, 130, 246, 0.2)',
-          borderRadius: '8px', padding: '12px 14px'
-        }}>
+        <div className="scada-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-            <span style={{ fontSize: '10px', color: '#94a3b8', fontWeight: 600 }}>SPINDLE SPEED</span>
+            <span style={{ fontSize: '10px', color: 'var(--scada-muted)', fontWeight: 600 }}>SPINDLE SPEED</span>
             <span style={{ fontSize: '10px', color: '#38bdf8', fontFamily: 'var(--font-mono)' }}>S-OVERRIDE {spindleOverride}%</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-            <span style={{ fontSize: '22px', fontWeight: 800, fontFamily: 'var(--font-mono)', color: '#38bdf8' }}>
+            <span className="tabular-nums" style={{ fontSize: '22px', fontWeight: 800, fontFamily: 'var(--font-mono)', color: '#38bdf8' }}>
               {targetRpm.toLocaleString()}
             </span>
             <span style={{ fontSize: '11px', color: '#64748b' }}>RPM</span>
@@ -188,17 +160,13 @@ export function CNCSCADAView({ sensors, machine }) {
         </div>
 
         {/* Card 2: Feed Velocity */}
-        <div style={{
-          background: 'rgba(15, 23, 42, 0.8)',
-          border: '1px solid rgba(16, 185, 129, 0.2)',
-          borderRadius: '8px', padding: '12px 14px'
-        }}>
+        <div className="scada-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-            <span style={{ fontSize: '10px', color: '#94a3b8', fontWeight: 600 }}>FEED VELOCITY</span>
+            <span style={{ fontSize: '10px', color: 'var(--scada-muted)', fontWeight: 600 }}>FEED VELOCITY</span>
             <span style={{ fontSize: '10px', color: '#10b981', fontFamily: 'var(--font-mono)' }}>F-OVERRIDE {feedOverride}%</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-            <span style={{ fontSize: '22px', fontWeight: 800, fontFamily: 'var(--font-mono)', color: '#10b981' }}>
+            <span className="tabular-nums" style={{ fontSize: '22px', fontWeight: 800, fontFamily: 'var(--font-mono)', color: '#10b981' }}>
               {targetFeed}
             </span>
             <span style={{ fontSize: '11px', color: '#64748b' }}>mm/min</span>
@@ -206,14 +174,10 @@ export function CNCSCADAView({ sensors, machine }) {
         </div>
 
         {/* Card 3: Spindle Load & Power */}
-        <div style={{
-          background: 'rgba(15, 23, 42, 0.8)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
-          borderRadius: '8px', padding: '12px 14px'
-        }}>
+        <div className="scada-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-            <span style={{ fontSize: '10px', color: '#94a3b8', fontWeight: 600 }}>SPINDLE LOAD</span>
-            <span style={{ fontSize: '10px', color: spindleLoad > 80 ? '#ef4444' : '#f8fafc', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>
+            <span style={{ fontSize: '10px', color: 'var(--scada-muted)', fontWeight: 600 }}>SPINDLE LOAD</span>
+            <span className="tabular-nums" style={{ fontSize: '10px', color: spindleLoad > 80 ? '#ef4444' : '#f8fafc', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>
               {spindleLoad}% ({(spindleLoad * 3.7 / 100).toFixed(1)} kW)
             </span>
           </div>
@@ -224,27 +188,20 @@ export function CNCSCADAView({ sensors, machine }) {
             <div style={{
               height: '100%',
               width: `${Math.min(100, Math.max(0, spindleLoad))}%`,
-              background: spindleLoad > 80
-                ? 'linear-gradient(90deg, #10b981 60%, #eab308 80%, #ef4444 100%)'
-                : 'linear-gradient(90deg, #3b82f6 0%, #10b981 100%)',
+              background: spindleLoad > 80 ? '#ef4444' : spindleLoad > 65 ? '#f59e0b' : '#10b981',
               transition: 'width 0.3s ease'
             }} />
           </div>
         </div>
 
         {/* Card 4: Flood Coolant */}
-        <div style={{
-          background: 'rgba(15, 23, 42, 0.8)',
-          border: '1px solid rgba(6, 182, 212, 0.2)',
-          borderRadius: '8px', padding: '12px 14px',
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center'
-        }}>
+        <div className="scada-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
-            <span style={{ fontSize: '10px', color: '#94a3b8', fontWeight: 600, display: 'block', marginBottom: '2px' }}>
+            <span style={{ fontSize: '10px', color: 'var(--scada-muted)', fontWeight: 600, display: 'block', marginBottom: '2px' }}>
               FLOOD COOLANT
             </span>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px' }}>
-              <span style={{ fontSize: '20px', fontWeight: 800, fontFamily: 'var(--font-mono)', color: '#06b6d4' }}>
+              <span className="tabular-nums" style={{ fontSize: '20px', fontWeight: 800, fontFamily: 'var(--font-mono)', color: '#38bdf8' }}>
                 {coolantPress}
               </span>
               <span style={{ fontSize: '11px', color: '#64748b' }}>bar ({coolantFlow} L/m)</span>
@@ -253,8 +210,8 @@ export function CNCSCADAView({ sensors, machine }) {
           <button
             onClick={() => setFloodCoolantState(!floodCoolantState)}
             style={{
-              background: floodCoolantState ? 'rgba(6, 182, 212, 0.2)' : 'rgba(255,255,255,0.06)',
-              border: floodCoolantState ? '1px solid #06b6d4' : '1px solid rgba(255,255,255,0.1)',
+              background: floodCoolantState ? 'var(--scada-surface)' : 'transparent',
+              border: floodCoolantState ? '1px solid #0284c7' : '1px solid var(--scada-border)',
               color: floodCoolantState ? '#38bdf8' : '#64748b',
               padding: '6px 10px', borderRadius: '4px', fontSize: '10px', fontWeight: 700,
               cursor: 'pointer'
@@ -270,7 +227,7 @@ export function CNCSCADAView({ sensors, machine }) {
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
         minHeight: '440px',
-        background: '#070d18'
+        background: 'var(--scada-bg)'
       }}>
         {/* Left: Clean Architectural 2D Machine Schematic */}
         <div style={{
@@ -280,8 +237,8 @@ export function CNCSCADAView({ sensors, machine }) {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          borderRight: '1px solid rgba(255, 255, 255, 0.06)',
-          background: 'radial-gradient(ellipse at center, #0f1c35 0%, #070d18 100%)'
+          borderRight: '1px solid var(--scada-border)',
+          background: 'var(--scada-bg)'
         }}>
           {/* Quick Inspector Hint */}
           <div style={{
@@ -463,15 +420,6 @@ function SimplifiedMachineSVG({
       style={{ width: '100%', maxWidth: '680px', height: 'auto', userSelect: 'none' }}
     >
       <defs>
-        {/* Subtle glow filter */}
-        <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="3" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-
         <linearGradient id="coolantFlow" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.9" />
           <stop offset="100%" stopColor="#0284c7" stopOpacity="0.2" />
@@ -536,7 +484,7 @@ function SimplifiedMachineSVG({
           <path d="M 325 180 Q 315 200 340 226" fill="none" stroke="#0284c7" strokeWidth="4" strokeLinecap="round" />
           {/* Coolant Jet Stream */}
           {isRunning && (
-            <polygon points="340,226 348,235 352,234" fill="url(#coolantFlow)" filter="url(#softGlow)" />
+            <polygon points="340,226 348,235 352,234" fill="url(#coolantFlow)" />
           )}
         </g>
       )}
@@ -669,23 +617,11 @@ function SimplifiedFaceplateModal({
   const current = SPECS[partKey] || SPECS.spindle;
 
   return (
-    <div style={{
-      position: 'fixed', inset: 0,
-      background: 'rgba(0, 0, 0, 0.75)',
-      backdropFilter: 'blur(6px)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      zIndex: 9999
-    }}>
-      <div style={{
-        background: '#0b1120',
-        border: '1px solid #3b82f6',
-        borderRadius: '12px',
-        padding: '24px',
-        width: '480px',
-        maxWidth: '90vw',
-        boxShadow: '0 20px 50px rgba(0,0,0,0.8)',
-        color: '#f8fafc'
-      }}>
+    <div
+      className="scada-faceplate-overlay"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div className="scada-faceplate-dialog">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
           <div>
             <span style={{ fontSize: '10px', fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#38bdf8' }}>

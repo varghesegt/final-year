@@ -3,7 +3,7 @@
    =================================================================== */
 
 import { useState, useEffect } from 'react';
-import { Activity, Clock, AlertTriangle, DollarSign, ArrowRight } from 'lucide-react';
+import { Activity, Clock, AlertTriangle, DollarSign, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { MACHINES as DEFAULT_MACHINES } from '../data/factoryData';
 import { HealthRing, Badge, MetricCard } from '../components/common';
@@ -15,6 +15,7 @@ export default function Predictions() {
   const [machines, setMachines] = useState(DEFAULT_MACHINES);
   const [summary, setSummary] = useState(null);
   const [riskFilter, setRiskFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('risk'); // 'risk' | 'rul'
   const [dispatchingId, setDispatchingId] = useState(null);
 
   useEffect(() => {
@@ -37,7 +38,18 @@ export default function Predictions() {
   const predList = Object.keys(machines)
     .map(id => ({ id, machine: machines[id], pred: predictions[id] }))
     .filter(x => x.machine && x.pred)
-    .sort((a, b) => (b.pred.failureProbability || 0) - (a.pred.failureProbability || 0));
+    .sort((a, b) => {
+      if (sortBy === 'rul') {
+        const rulA = a.pred.rulDays ?? a.pred.remainingUsefulLife ?? 999;
+        const rulB = b.pred.rulDays ?? b.pred.remainingUsefulLife ?? 999;
+        return rulA - rulB;
+      }
+      return (b.pred.failureProbability || 0) - (a.pred.failureProbability || 0);
+    });
+
+  const runwayList = [...predList].sort((a, b) => (
+    (a.pred.rulDays ?? a.pred.remainingUsefulLife ?? 999) - (b.pred.rulDays ?? b.pred.remainingUsefulLife ?? 999)
+  ));
 
   const highRiskCount = summary?.atRiskCount
     ?? predList.filter(x => ['CRITICAL', 'HIGH', 'WARNING'].includes(String(x.pred.riskLevel).toUpperCase())).length;
@@ -76,20 +88,37 @@ export default function Predictions() {
           </p>
         </div>
 
-        <div className="segmented-control" role="tablist" aria-label="Filter assets by risk">
-          {[
-            { id: 'all', label: `All (${predList.length})` },
-            { id: 'elevated', label: `At Risk (${highRiskCount})` },
-            { id: 'nominal', label: `Healthy (${Math.max(0, predList.length - highRiskCount)})` },
-          ].map(tab => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-2)', flexWrap: 'wrap' }}>
+          <div className="segmented-control" role="tablist" aria-label="Sort condition forecasts">
             <button
-              key={tab.id}
-              onClick={() => setRiskFilter(tab.id)}
-              className={`segmented-control__btn ${riskFilter === tab.id ? 'segmented-control__btn--active' : ''}`}
+              onClick={() => setSortBy('risk')}
+              className={`segmented-control__btn ${sortBy === 'risk' ? 'segmented-control__btn--active' : ''}`}
             >
-              {tab.label}
+              Highest Risk
             </button>
-          ))}
+            <button
+              onClick={() => setSortBy('rul')}
+              className={`segmented-control__btn ${sortBy === 'rul' ? 'segmented-control__btn--active' : ''}`}
+            >
+              Shortest Life
+            </button>
+          </div>
+
+          <div className="segmented-control" role="tablist" aria-label="Filter assets by risk">
+            {[
+              { id: 'all', label: `All (${predList.length})` },
+              { id: 'elevated', label: `At Risk (${highRiskCount})` },
+              { id: 'nominal', label: `Healthy (${Math.max(0, predList.length - highRiskCount)})` },
+            ].map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => setRiskFilter(tab.id)}
+                className={`segmented-control__btn ${riskFilter === tab.id ? 'segmented-control__btn--active' : ''}`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -100,7 +129,7 @@ export default function Predictions() {
           unit={`/ ${predList.length}`}
           icon={AlertTriangle}
           trend={highRiskCount > 0 ? 'down' : 'stable'}
-          trendValue={highRiskCount > 0 ? 'Schedule PM inspection' : 'All systems healthy'}
+          trendValue={highRiskCount > 0 ? 'PM action recommended' : 'All systems nominal'}
         />
         <MetricCard
           label="Earliest Action Window"
@@ -108,16 +137,72 @@ export default function Predictions() {
           unit="days"
           icon={Clock}
           trend={earliestDays < 90 ? 'down' : 'stable'}
-          trendValue="Lowest asset life left"
+          trendValue="Shortest remaining useful life"
         />
         <MetricCard
-          label="Daily Risk Exposure"
+          label="Daily Unplanned Exposure"
           value={`₹${(dailyExposure / 1000).toFixed(1)}K`}
           icon={DollarSign}
           trend="stable"
-          trendValue="Potential downtime cost"
+          trendValue="Estimated hourly risk valuation"
         />
       </div>
+
+      {runwayList.length > 0 && (
+        <div className="twin-panel">
+          <div className="twin-panel__title">
+            <div className="twin-panel__title-left">
+              <ShieldCheck size={16} strokeWidth={1.75} className="twin-panel__title-icon" />
+              <span>Service Window Runway (0–365 Days)</span>
+            </div>
+            <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+              90-day critical PM threshold shown
+            </span>
+          </div>
+
+          <div className="rul-runway-list">
+            {runwayList.map(({ id, machine, pred }) => {
+              const rulDays = pred.rulDays ?? pred.remainingUsefulLife ?? 0;
+              const pct = Math.min(100, Math.max(3, Math.round((rulDays / 365) * 100)));
+              const lvl = String(pred.riskLevel || 'LOW').toUpperCase();
+              const color = lvl === 'CRITICAL' ? 'var(--status-critical)'
+                : (lvl === 'HIGH' || lvl === 'WARNING') ? 'var(--status-warning)' : 'var(--status-healthy)';
+              return (
+                <div
+                  key={id}
+                  className="rul-runway-row"
+                  onClick={() => navigate(`/digital-twin/${id}`)}
+                  title="Inspect asset telemetry"
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '12px', color: 'var(--text-primary)', whiteSpace: 'nowrap', flexShrink: 0, width: '68px' }}>
+                      {id}
+                    </span>
+                    <span style={{ fontSize: '12px', color: 'var(--text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {machine.shortName || machine.name}
+                    </span>
+                  </div>
+
+                  <div className="rul-runway-track">
+                    <div className="rul-runway-fill" style={{ width: `${pct}%`, background: color }} />
+                    <span
+                      title="90-day PM threshold"
+                      style={{
+                        position: 'absolute', left: '24.6%', top: -3, bottom: -3,
+                        width: '2px', background: '#111827', opacity: 0.45, zIndex: 2,
+                      }}
+                    />
+                  </div>
+
+                  <div className="tabular-nums" style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: 600, textAlign: 'right', color }}>
+                    {rulDays} d
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <div className="prediction-cards">
         {visibleItems.map(({ id, machine, pred }) => {
@@ -125,6 +210,7 @@ export default function Predictions() {
           const isCritical = riskLabel === 'CRITICAL';
           const isWarning = riskLabel === 'HIGH' || riskLabel === 'WARNING';
           const badgeVariant = isCritical ? 'critical' : isWarning ? 'warning' : 'healthy';
+          const cardSeverityClass = isCritical ? 'prediction-card--critical' : isWarning ? 'prediction-card--warning' : 'prediction-card--healthy';
           const rulDays = pred.rulDays ?? pred.remainingUsefulLife ?? 0;
           const topMode = pred.topFailureMode || pred.failureModes?.[0]?.mode || 'Normal Wear';
           const keyDrivers = (pred.factors || []).slice(0, 2);
@@ -133,7 +219,7 @@ export default function Predictions() {
           return (
             <div
               key={id}
-              className="prediction-card"
+              className={`prediction-card ${cardSeverityClass}`}
               style={{ cursor: 'pointer' }}
               onClick={() => navigate(`/digital-twin/${id}`)}
             >
@@ -152,6 +238,7 @@ export default function Predictions() {
                   value={pred.failureProbability}
                   size={74}
                   label="Risk"
+                  invertColor
                 />
 
                 <div className="prediction-card__details">
@@ -161,7 +248,7 @@ export default function Predictions() {
                       <div className="prediction-card__rul-value">
                         {rulDays} <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 'var(--fw-regular)', color: 'var(--text-muted)' }}>days left</span>
                       </div>
-                      <div className="prediction-card__rul-label">Primary issue: {topMode}</div>
+                      <div className="prediction-card__rul-label">Primary mode: {topMode}</div>
                     </div>
                   </div>
                 </div>
@@ -184,7 +271,7 @@ export default function Predictions() {
               )}
 
               <div className="prediction-card__recommendation">
-                <div className="prediction-card__recommendation-label">Next Step</div>
+                <div className="prediction-card__recommendation-label">Recommended Action</div>
                 {pred.recommendation}
               </div>
 
@@ -192,13 +279,12 @@ export default function Predictions() {
                 <button
                   onClick={(e) => handleDispatchOrder(e, id)}
                   disabled={dispatchingId === id}
-                  className="btn btn--secondary"
-                  style={{ padding: '4px 10px', fontSize: '11px' }}
+                  className="btn btn--secondary btn--sm"
                 >
                   {dispatchingId === id ? 'Creating...' : 'Create Work Order'}
                 </button>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '12px', fontWeight: 600, color: 'var(--accent-blue)' }}>
-                  View Asset <ArrowRight size={13} strokeWidth={1.75} />
+                  Open Twin <ArrowRight size={13} strokeWidth={1.75} />
                 </span>
               </div>
             </div>

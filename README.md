@@ -33,10 +33,12 @@
 - **CNC DRO & G-Code Interpreter:** Live streaming ISO G-code parser (`G00`, `G01`, `G02`, `G03`), 3-axis Digital Read Out ($0.001\text{ mm}$ resolution), and interactive 2D workpiece cutting toolpath visualizer.
 - **Compressor P-V Indicator:** Real-time Pressure-Volume thermodynamic indicator diagram computing indicated power and polytropic compression exponents.
 
-### 4. 📊 Industrial Reliability & Diagnostics Suite
-- **Vibration FFT Spectral Analyzer:** Fast Fourier Transform harmonic analysis ($1X$ unbalance, $2X$ misalignment, $\text{BPFO}$ outer race defect, $\text{BPFI}$ inner race defect) categorized under **ISO 10816-3** severity zones.
-- **Operational "What-If" Sandbox:** Adjust operating speed (RPM), ambient temperature, radial load, and lubrication regime to project Archard accelerated wear factor ($K_w$) and revised Remaining Useful Life ($\text{RUL}$).
-- **Weibull Reliability Analysis:** 2-parameter Weibull failure distribution ($\beta = 2.5$, $\eta = 5000\text{ hrs}$) with cumulative failure probability curves.
+### 4. 📊 Real DSP, CWRU Validation & Reliability Suite
+- **Real Cooley-Tukey Radix-2 FFT & Hilbert Envelope Analyzer (`server/engine/dspEngine.js`):** Hann-windowed single-sided FFT (Parseval error `3.93 × 10⁻¹⁵`) plus Hilbert-transform resonance envelope demodulation (`2000–5500 Hz`) extracting `1X`, `2X`, `BPFO`, `BPFI`, and `BSF` peaks under consistent **ISO 10816-3** severity zones (`>=` inclusive boundaries).
+- **Real Public Dataset Validation (`CWRU Bearing Data Center`):** Built-in replay and live Multinomial Logistic Regression inference across official SKF 6205-2RS Drive-End recordings (`0.007"`, `0.014"`, `0.021"` across Normal/Inner Race/Ball/Outer Race × 0–3 HP, harmonized to 12 kHz). Leave-One-Load-Out CV achieves **96.95% accuracy / 97.14% Macro-F1** (LogReg) and **99.56% / 99.64%** (Random Forest) vs. **71.20%** for an RMS-only baseline.
+- **Physics-Based "What-If" & Monte Carlo RUL Simulator:** Combines **Archard sliding wear** ($V = KWs/H$) and **ISO 281:2007** $L_{10h}$ bearing life (or **IEEE C57.91 Arrhenius aging** $F_{AA}$ for `XFMR-302`) with a seeded **N = 1,000 Monte Carlo** simulation outputting `mean`, `stdDev`, and `P10–P50–P90` RUL confidence bounds.
+- **2-Parameter Weibull Reliability Analysis:** Exact CDF $F(t)$, survival $R(t)$, hazard rate $h(t)$, $B_{10}$ life, and Bernard's median-rank regression (`fitWeibull2P`).
+- Full methodology, SHA-256 provenance, and reproduced metrics: see [`BENCHMARK_AND_VALIDATION.md`](BENCHMARK_AND_VALIDATION.md).
 - **Industrial Tribology Suite:** API 610 bearing limits, thermal differentials ($\Delta T$), and acoustic envelope harmonics.
 
 ### 5. 📋 ISO 55001 Asset Management & Work Orders (CMMS)
@@ -105,15 +107,18 @@
    npm install
    ```
 
-3. **Start the local development server:**
+3. **Start the full-stack app (Express + SQLite API + Vite frontend):**
    ```bash
-   npm run dev
+   npm run dev:full
    ```
-   The application will be live at `http://localhost:3000/#/`.
+   Frontend runs at `http://localhost:3000/#/` and backend API at `http://localhost:5000/api/health`.
+   *(For frontend-only offline demo mode, run `npm run dev`.)*
 
-4. **Build for production:**
+4. **Build & run reproducible validation benchmarks:**
    ```bash
    npm run build
+   node --experimental-sqlite scripts/benchmark_suite.mjs
+   node scripts/benchmark_browser.mjs
    ```
 
 ---

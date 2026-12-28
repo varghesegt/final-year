@@ -4,11 +4,11 @@
 
 import { useState, useEffect } from 'react';
 import {
-  BarChart3, Activity, Clock, CheckCircle, Gauge, TrendingUp
+  BarChart3, Activity, Clock, CheckCircle, Gauge, TrendingUp, ChevronRight
 } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, AreaChart, Area
+  ResponsiveContainer, AreaChart, Area, Legend, ReferenceLine
 } from 'recharts';
 import { useNavigate } from 'react-router-dom';
 import { MACHINES as DEFAULT_MACHINES, generateReliabilityMetrics, generateHistoricalData } from '../data/factoryData';
@@ -71,7 +71,7 @@ export default function Reliability() {
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-3)', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--sp-3)', flexWrap: 'wrap', maxWidth: '100%', minWidth: 0 }}>
           <MachineSelector selectedId={selectedAssetId} onChange={setSelectedAssetId} />
           <div className="segmented-control">
             {[30, 90].map(d => (
@@ -96,9 +96,14 @@ export default function Reliability() {
 
       <div className="reliability-charts">
         <div className="chart-panel">
-          <div className="chart-panel__title">
-            <BarChart3 size={16} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
-            Fleet Health vs Efficiency (%)
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            <div className="chart-panel__title">
+              <BarChart3 size={16} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
+              Fleet Health vs Efficiency (%)
+            </div>
+            <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
+              Dashed line: 85% target
+            </span>
           </div>
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={barChartData} margin={{ top: 8, right: 16, bottom: 4, left: 0 }}>
@@ -106,6 +111,8 @@ export default function Reliability() {
               <XAxis dataKey="name" tick={{ fill: '#6b7280', fontSize: 11 }} tickLine={false} axisLine={{ stroke: '#d1d5db' }} />
               <YAxis tick={{ fill: '#6b7280', fontSize: 11 }} tickLine={false} axisLine={{ stroke: '#d1d5db' }} domain={[0, 100]} />
               <Tooltip contentStyle={{ background: '#ffffff', border: '1px solid #d1d5db', borderRadius: '8px', fontSize: '12px', color: '#111827' }} />
+              <Legend verticalAlign="top" height={26} wrapperStyle={{ fontSize: '11px', color: 'var(--text-secondary)' }} />
+              <ReferenceLine y={85} stroke="#6b7280" strokeDasharray="4 4" />
               <Bar dataKey="health" name="Health %" fill="#1d4ed8" radius={[4, 4, 0, 0]} isAnimationActive={false} />
               <Bar dataKey="oee" name="OEE %" fill="#047857" radius={[4, 4, 0, 0]} isAnimationActive={false} />
             </BarChart>
@@ -120,9 +127,9 @@ export default function Reliability() {
             </div>
             {selectedMetric && (
               <div style={{ display: 'flex', gap: '12px', fontSize: '12px', color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}>
-                <span>Uptime <strong>{selectedMetric.availability}%</strong></span>
-                <span>Speed <strong>{selectedMetric.performance}%</strong></span>
-                <span>Quality <strong>{selectedMetric.quality}%</strong></span>
+                <span>Avail <strong>{Number(selectedMetric.availability).toFixed(1)}%</strong></span>
+                <span>Perf <strong>{Number(selectedMetric.performance).toFixed(1)}%</strong></span>
+                <span>Qual <strong>{Number(selectedMetric.quality).toFixed(1)}%</strong></span>
               </div>
             )}
           </div>
@@ -146,10 +153,58 @@ export default function Reliability() {
           )}
         </div>
 
+        {selectedMetric && (
+          <div className="chart-panel" style={{ gridColumn: '1 / -1' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+              <div className="chart-panel__title">
+                <Activity size={16} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
+                {selectedAssetId} · OEE Factor Decomposition (Availability × Performance × Quality)
+              </div>
+              <span className="tabular-nums" style={{ fontSize: '12px', fontFamily: 'var(--font-mono)', fontWeight: 600, color: 'var(--text-secondary)' }}>
+                Est. Downtime Loss Exposure: ₹{(selectedMetric.oeeLosses?.downtimeCostExposure || 0).toLocaleString()}
+              </span>
+            </div>
+
+            <div className="oee-breakdown-grid">
+              {[
+                { label: 'Availability', val: Number(selectedMetric.availability).toFixed(1), loss: selectedMetric.oeeLosses?.availabilityLossPct, color: '#1d4ed8', note: 'Planned & unplanned stops' },
+                { label: 'Performance', val: Number(selectedMetric.performance).toFixed(1), loss: selectedMetric.oeeLosses?.performanceLossPct, color: '#0369a1', note: 'Speed & minor cycle loss' },
+                { label: 'Quality Rate', val: Number(selectedMetric.quality).toFixed(1), loss: selectedMetric.oeeLosses?.qualityLossPct, color: '#047857', note: 'First-pass yield rate' },
+                { label: 'Overall OEE', val: Number(selectedMetric.oee).toFixed(1), loss: Math.round((100 - selectedMetric.oee) * 10) / 10, color: selectedMetric.oee >= 85 ? 'var(--status-healthy)' : 'var(--status-warning)', note: 'World-class target 85%' },
+              ].map((factor) => (
+                <div key={factor.label} className="oee-factor-card">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                    <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                      {factor.label}
+                    </span>
+                    {factor.loss != null && (
+                      <span className="tabular-nums" style={{ fontSize: '10px', fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
+                        −{factor.loss}% loss
+                      </span>
+                    )}
+                  </div>
+                  <div className="tabular-nums" style={{ fontFamily: 'var(--font-mono)', fontSize: '20px', fontWeight: 700, color: factor.color }}>
+                    {factor.val}%
+                  </div>
+                  <div className="driver-bar">
+                    <div className="driver-bar__fill" style={{ width: `${Math.min(100, factor.val)}%`, background: factor.color }} />
+                  </div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{factor.note}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="chart-panel" style={{ gridColumn: '1 / -1' }}>
-          <div className="chart-panel__title">
-            <Gauge size={16} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
-            Asset Performance Summary
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            <div className="chart-panel__title">
+              <Gauge size={16} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
+              Asset Performance Summary
+            </div>
+            <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+              Click a row to inspect OEE &amp; trend above
+            </span>
           </div>
           <div className="data-table-container">
             <table className="data-table">
@@ -161,14 +216,21 @@ export default function Reliability() {
                   <th>OEE</th>
                   <th>Avg Repair Time</th>
                   <th>Downtime</th>
+                  <th style={{ textAlign: 'right' }}>Twin</th>
                 </tr>
               </thead>
               <tbody>
                 {Object.values(machines).map(m => {
                   const met = metrics[m.id];
                   if (!met) return null;
+                  const isSelected = selectedAssetId === m.id;
                   return (
-                    <tr key={m.id} style={{ cursor: 'pointer' }} onClick={() => navigate(`/digital-twin/${m.id}`)}>
+                    <tr
+                      key={m.id}
+                      className={isSelected ? 'is-selected' : ''}
+                      style={{ cursor: 'pointer' }}
+                      onClick={() => setSelectedAssetId(m.id)}
+                    >
                       <td style={{ color: 'var(--text-primary)', fontWeight: 'var(--fw-semibold)' }}>
                         {m.id} — {m.name}
                       </td>
@@ -179,6 +241,18 @@ export default function Reliability() {
                       <td style={{ fontFamily: 'var(--font-mono)', color: met.oee >= 80 ? 'var(--status-healthy)' : 'var(--status-warning)' }}>{met.oee}%</td>
                       <td style={{ fontFamily: 'var(--font-mono)' }}>{met.mttr} hrs</td>
                       <td style={{ fontFamily: 'var(--font-mono)' }}>{met.totalDowntime} hrs</td>
+                      <td style={{ textAlign: 'right' }}>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/digital-twin/${m.id}`);
+                          }}
+                          className="btn btn--secondary btn--sm"
+                        >
+                          <span>Inspect</span>
+                          <ChevronRight size={12} strokeWidth={1.75} />
+                        </button>
+                      </td>
                     </tr>
                   );
                 })}

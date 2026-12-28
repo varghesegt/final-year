@@ -42,6 +42,7 @@ let liveSnapshot = {
   summary: getFactorySummary(),
   machines: { ...FALLBACK_MACHINES },
   telemetryByMachine: {},
+  liveSamplesByMachine: {},
   latestPacket: null,
   packetCount: 1284,
   opcuaTags: [],
@@ -74,6 +75,7 @@ function ensureEventStream() {
           summary: payload.summary || liveSnapshot.summary,
           machines: payload.machines || liveSnapshot.machines,
           telemetryByMachine: payload.telemetryByMachine || liveSnapshot.telemetryByMachine,
+          liveSamplesByMachine: payload.liveSamplesByMachine || liveSnapshot.liveSamplesByMachine,
           latestPacket: payload.latestPacket || null,
           packetCount: payload.packetCount ?? liveSnapshot.packetCount,
           opcuaTags: payload.opcuaTags || liveSnapshot.opcuaTags,
@@ -151,6 +153,7 @@ export async function fetchMachineTelemetry(machineId, days = 30) {
       machine: FALLBACK_MACHINES[machineId] || FALLBACK_MACHINES['P-101'],
       telemetry: generateSensorData(machineId),
       history: generateHistoricalData(machineId, days),
+      liveSamples: [],
     };
   }
 }
@@ -224,6 +227,18 @@ export async function fetchFftSpectrum(machineId) {
 
 export async function fetchCurvesAnalysis(machineId) {
   return requestJson(`/api/analytics/curves/${encodeURIComponent(machineId)}`);
+}
+
+export async function fetchCwruSegments() {
+  return requestJson('/api/cwru/segments');
+}
+
+export async function fetchCwruAnalysis(segmentId) {
+  return requestJson(`/api/cwru/analyze/${encodeURIComponent(segmentId)}`);
+}
+
+export async function fetchCwruValidationReport() {
+  return requestJson('/api/validation/cwru');
 }
 
 export async function createWorkOrder(machineId) {

@@ -25,6 +25,7 @@ export default function FactoryOverview() {
   const [machines, setMachines] = useState(DEFAULT_MACHINES);
   const [telemetryByMachine, setTelemetryByMachine] = useState({});
   const [viewMode, setViewMode] = useState('3d');
+  const [zoneFilter, setZoneFilter] = useState('all'); // 'all' | 'attention' | 'nominal'
 
   useEffect(() => {
     let active = true;
@@ -33,6 +34,7 @@ export default function FactoryOverview() {
       if (data.zones) setZones(data.zones);
       if (data.machines) setMachines(data.machines);
       if (data.summary) setSummary(data.summary);
+      if (data.telemetryByMachine) setTelemetryByMachine(data.telemetryByMachine);
     });
 
     const unsubscribe = subscribeToLiveStream((snap) => {
@@ -48,6 +50,21 @@ export default function FactoryOverview() {
   }, []);
 
   const attentionCount = (summary.warnings || 0) + (summary.critical || 0);
+  const livePowerKw = Object.values(machines).reduce((sum, m) => {
+    const pwr = telemetryByMachine[m.id]?.activePower?.value;
+    if (pwr != null && !Number.isNaN(Number(pwr))) return sum + Number(pwr);
+    return sum;
+  }, 0);
+  const estimatedPowerKw = livePowerKw > 0
+    ? Math.round(livePowerKw * 10) / 10
+    : Math.round(Object.values(machines).reduce((s, m) => s + ((m.ratedPowerKw || 12) * 0.62), 0));
+
+  const visibleZones = zones.filter((zone) => {
+    if (zoneFilter === 'all') return true;
+    const zMachines = zone.machines.map(id => machines[id]).filter(Boolean);
+    const needsAttn = zMachines.some(m => m.status === 'critical' || m.status === 'warning');
+    return zoneFilter === 'attention' ? needsAttn : !needsAttn;
+  });
 
   return (
     <div className="factory-overview">
@@ -85,121 +102,141 @@ export default function FactoryOverview() {
           label="Total Assets"
           value={summary.totalMachines}
           icon={Activity}
+          trend="stable"
+          trendValue={`${summary.running} nominal · ${attentionCount} flagged`}
         />
         <MetricCard
-          label="Running Normally"
-          value={summary.running}
-          icon={CheckCircle}
+          label="Live Plant Load"
+          value={estimatedPowerKw}
+          unit="kW"
+          icon={Zap}
           trend="stable"
-          trendValue={`${summary.uptime ?? 98.5}% uptime`}
+          trendValue={`${summary.uptime ?? 98.5}% scheduled availability`}
         />
         <MetricCard
           label="Needs Attention"
           value={attentionCount}
           icon={AlertTriangle}
           trend={attentionCount > 0 ? 'down' : 'stable'}
-          trendValue={attentionCount > 0 ? 'Inspection queued' : 'All systems normal'}
+          trendValue={attentionCount > 0 ? 'Inspection queued' : 'All systems nominal'}
         />
         <MetricCard
           label="Fleet Health"
           value={summary.avgHealth}
           unit="%"
           icon={Gauge}
-          trend="up"
-          trendValue="Overall score"
+          trend={summary.avgHealth >= 80 ? 'up' : 'down'}
+          trendValue="Weighted ISO index"
         />
       </div>
 
       {viewMode === '3d' ? (
         <Factory3DFloor />
       ) : (
-        <div className="factory-floor">
-          {zones.map((zone) => {
-            const zoneMachines = zone.machines.map(id => machines[id]).filter(Boolean);
-            const hasCritical = zoneMachines.some(m => m.status === 'critical');
-            const hasWarning = zoneMachines.some(m => m.status === 'warning');
-            const ZoneIcon = ICON_MAP[zone.icon] || Cog;
+        <>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            <div className="segmented-control" role="tablist" aria-label="Filter zone cards">
+              {[
+                { id: 'all', label: `All Zones (${zones.length})` },
+                { id: 'attention', label: 'Flagged' },
+                { id: 'nominal', label: 'Healthy' },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setZoneFilter(tab.id)}
+                  className={`segmented-control__btn ${zoneFilter === tab.id ? 'segmented-control__btn--active' : ''}`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+              Click any machine row to inspect live 3D twin &amp; SCADA schematic
+            </span>
+          </div>
 
-            return (
-              <div key={zone.id} className="zone-card">
-                <div className="zone-card__header">
-                  <div className="zone-card__icon">
-                    <ZoneIcon size={18} strokeWidth={1.75} />
+          <div className="factory-floor">
+            {visibleZones.map((zone) => {
+              const zoneMachines = zone.machines.map(id => machines[id]).filter(Boolean);
+              const hasCritical = zoneMachines.some(m => m.status === 'critical');
+              const hasWarning = zoneMachines.some(m => m.status === 'warning');
+              const ZoneIcon = ICON_MAP[zone.icon] || Cog;
+
+              return (
+                <div key={zone.id} className="zone-card">
+                  <div className="zone-card__header">
+                    <div className="zone-card__icon">
+                      <ZoneIcon size={18} strokeWidth={1.75} />
+                    </div>
+                    <Badge variant={hasCritical ? 'critical' : hasWarning ? 'warning' : 'healthy'}>
+                      {hasCritical ? 'Critical' : hasWarning ? 'Warning' : 'Healthy'}
+                    </Badge>
                   </div>
-                  <Badge variant={hasCritical ? 'critical' : hasWarning ? 'warning' : 'healthy'}>
-                    {hasCritical ? 'Critical' : hasWarning ? 'Warning' : 'Healthy'}
-                  </Badge>
-                </div>
 
-                <h3 className="zone-card__name">{zone.name}</h3>
-                <p className="zone-card__description">{zone.description}</p>
+                  <h3 className="zone-card__name">{zone.name}</h3>
+                  <p className="zone-card__description">{zone.description}</p>
 
-                <div className="zone-card__machines">
-                  {zoneMachines.map(machine => {
-                    const liveTel = telemetryByMachine[machine.id];
-                    const liveTemp = liveTel?.temperature?.value;
-                    const liveVib = liveTel?.vibration?.value;
-                    return (
-                      <div
-                        key={machine.id}
-                        className="zone-card__machine-row"
-                        style={{ cursor: 'pointer', flexDirection: 'column', alignItems: 'stretch', gap: '4px' }}
-                        onClick={() => navigate(`/digital-twin/${machine.id}`)}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                          <div className="zone-card__machine-info">
-                            <StatusDot status={machine.status} />
-                            <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{machine.name}</span>
+                  <div className="zone-card__machines">
+                    {zoneMachines.map(machine => {
+                      const liveTel = telemetryByMachine[machine.id];
+                      const liveTemp = liveTel?.temperature?.value;
+                      const liveVib = liveTel?.vibration?.value;
+                      const livePwr = liveTel?.activePower?.value;
+                      const healthColor = machine.health >= 80 ? 'var(--status-healthy)'
+                        : machine.health >= 50 ? 'var(--status-warning)'
+                        : 'var(--status-critical)';
+                      return (
+                        <div
+                          key={machine.id}
+                          className="zone-card__machine-row"
+                          style={{ cursor: 'pointer', flexDirection: 'column', alignItems: 'stretch', gap: '6px' }}
+                          onClick={() => navigate(`/digital-twin/${machine.id}`)}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                            <div className="zone-card__machine-info">
+                              <StatusDot status={machine.status} />
+                              <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{machine.name}</span>
+                            </div>
+                            <span
+                              className="zone-card__machine-health"
+                              style={{ color: healthColor }}
+                            >
+                              {machine.health}%
+                            </span>
                           </div>
-                          <span
-                            className="zone-card__machine-health"
-                            style={{
-                              color: machine.health >= 80 ? 'var(--status-healthy)'
-                                : machine.health >= 50 ? 'var(--status-warning)'
-                                : 'var(--status-critical)'
-                            }}
-                          >
-                            {machine.health}%
-                          </span>
+                          <div className="driver-bar">
+                            <div className="driver-bar__fill" style={{ width: `${Math.max(4, machine.health)}%`, background: healthColor }} />
+                          </div>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                            <span>{machine.id}</span>
+                            <span className="tabular-nums">
+                              {liveTemp != null ? `${liveTemp}°C` : '—'}
+                              {liveVib != null ? ` · ${liveVib} mm/s` : ''}
+                              {livePwr != null ? ` · ${livePwr} kW` : ''}
+                            </span>
+                          </div>
                         </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                          <span>{machine.id}</span>
-                          <span className="tabular-nums">
-                            {liveTemp != null ? `${liveTemp}°C` : '—'}
-                            {liveVib != null ? ` · ${liveVib} mm/s` : ''}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                      );
+                    })}
+                  </div>
 
-                <div className="zone-card__footer">
-                  <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                    {zoneMachines[0]?.manufacturer} {zoneMachines[0]?.type}
-                  </span>
-                  <button
-                    onClick={() => navigate(`/digital-twin/${zoneMachines[0]?.id || ''}`)}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      background: 'none',
-                      border: 'none',
-                      color: 'var(--accent-blue)',
-                      fontSize: '12px',
-                      fontWeight: 600,
-                      cursor: 'pointer'
-                    }}
-                  >
-                    <span>Open Twin</span>
-                    <ChevronRight size={14} strokeWidth={1.75} />
-                  </button>
+                  <div className="zone-card__footer">
+                    <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                      {zoneMachines[0]?.manufacturer} {zoneMachines[0]?.type}
+                    </span>
+                    <button
+                      onClick={() => navigate(`/digital-twin/${zoneMachines[0]?.id || ''}`)}
+                      className="btn btn--secondary btn--sm"
+                    >
+                      <span>Open Twin</span>
+                      <ChevronRight size={13} strokeWidth={1.75} />
+                    </button>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        </>
       )}
     </div>
   );

@@ -54,14 +54,14 @@ export function MetricCard({ label, value, unit, trend, trendValue, icon: Icon }
   );
 }
 
-export function HealthRing({ value = 0, size = 80, strokeWidth = 6, label = 'Health' }) {
+export function HealthRing({ value = 0, size = 80, strokeWidth = 6, label = 'Health', invertColor = false }) {
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (value / 100) * circumference;
 
-  const color = value >= 80 ? 'var(--status-healthy)'
-    : value >= 50 ? 'var(--status-warning)'
-    : 'var(--status-critical)';
+  const color = invertColor
+    ? (value >= 65 ? 'var(--status-critical)' : value >= 35 ? 'var(--status-warning)' : 'var(--status-healthy)')
+    : (value >= 80 ? 'var(--status-healthy)' : value >= 50 ? 'var(--status-warning)' : 'var(--status-critical)');
 
   return (
     <div className="health-ring" style={{ width: size, height: size }}>
@@ -186,23 +186,14 @@ export function MachineSelector({ selectedId, onChange }) {
   const machinesList = Object.values(MACHINES);
 
   return (
-    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}>
-      <Cpu size={16} strokeWidth={1.75} style={{ color: 'var(--text-muted)' }} />
+    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)', maxWidth: '100%', minWidth: 0 }}>
+      <Cpu size={16} strokeWidth={1.75} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
       <select
+        className="select-input"
         value={selectedId}
         onChange={(e) => onChange(e.target.value)}
         aria-label="Select machine"
-        style={{
-          background: 'var(--bg-primary)',
-          color: 'var(--text-primary)',
-          border: '1px solid var(--border-default)',
-          borderRadius: 'var(--radius-sm)',
-          padding: '6px 12px',
-          fontSize: 'var(--fs-sm)',
-          fontFamily: 'var(--font-sans)',
-          fontWeight: 'var(--fw-medium)',
-          cursor: 'pointer'
-        }}
+        style={{ fontWeight: 'var(--fw-medium)', cursor: 'pointer', flex: '1 1 auto', minWidth: 0, textOverflow: 'ellipsis' }}
       >
         {machinesList.map((m) => (
           <option key={m.id} value={m.id}>

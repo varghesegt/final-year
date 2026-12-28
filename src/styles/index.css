@@ -22,8 +22,21 @@
   /* ── Hairline Borders ──────────────────────────────────────────── */
   --border-subtle:   #e5e7eb;
   --border-default:  #d1d5db;
+  --border-medium:   #d1d5db;
   --border-strong:   #9ca3af;
   --border-active:   #1d4ed8;
+
+  /* ── Charts & Data Visualization ───────────────────────────────── */
+  --chart-grid:      #e5e7eb;
+  --chart-tooltip-bg:#ffffff;
+
+  /* ── ISA-101 High-Contrast SCADA Palette ───────────────────────── */
+  --scada-bg:        #111827;
+  --scada-panel:     #161f30;
+  --scada-surface:   #1b2436;
+  --scada-border:    #2b3547;
+  --scada-ink:       #f3f4f6;
+  --scada-muted:     #9ca3af;
 
   /* ── Focused Accent & Semantic Palette ─────────────────────────── */
   --accent-blue:     #1d4ed8;

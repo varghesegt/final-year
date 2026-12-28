@@ -1,0 +1,134 @@
+{
+  "generatedAt": "2026-12-28T06:48:28.658Z",
+  "browserBinary": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "rasterizerNote": "Headless Chromium SwiftShader (software WebGL CPU rasterizer; physical GPU FPS will be substantially higher)",
+  "initialLoad": {
+    "domContentLoadedMs": 368,
+    "loadEventMs": 370,
+    "fcpMs": null,
+    "wallWaitMs": 3537,
+    "canvasCount": 1,
+    "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "memory": {
+      "usedHeapMB": 133.79,
+      "totalHeapMB": 139.67,
+      "limitHeapMB": 4192
+    }
+  },
+  "overviewFps": {
+    "frames": 5,
+    "durationSec": 3.46,
+    "avgFps": 1.4,
+    "avgFrameMs": 874.9,
+    "p95FrameMs": 1216.5
+  },
+  "routeTimings": [
+    {
+      "route": "digital-twin/P-101",
+      "label": "Twin P-101",
+      "switchPaintMs": 1653,
+      "usedHeapMB": 181.65,
+      "bodyTextChars": 1985,
+      "fps": {
+        "frames": 1,
+        "durationSec": 2.72,
+        "avgFps": 0.4,
+        "avgFrameMs": 0,
+        "p95FrameMs": 0
+      }
+    },
+    {
+      "route": "digital-twin/CNC-001",
+      "label": "Twin CNC-001",
+      "switchPaintMs": 1086,
+      "usedHeapMB": 175.18,
+      "bodyTextChars": 1993,
+      "fps": null
+    },
+    {
+      "route": "digital-twin/COMP-201",
+      "label": "Twin COMP-201",
+      "switchPaintMs": 2426,
+      "usedHeapMB": 157.61,
+      "bodyTextChars": 2014,
+      "fps": null
+    },
+    {
+      "route": "digital-twin/CONV-401",
+      "label": "Twin CONV-401",
+      "switchPaintMs": 2749,
+      "usedHeapMB": 164,
+      "bodyTextChars": 1995,
+      "fps": null
+    },
+    {
+      "route": "digital-twin/XFMR-302",
+      "label": "Twin XFMR-302",
+      "switchPaintMs": 2103,
+      "usedHeapMB": 171.86,
+      "bodyTextChars": 2024,
+      "fps": null
+    },
+    {
+      "route": "digital-twin/ROB-001",
+      "label": "Twin ROB-001",
+      "switchPaintMs": 2202,
+      "usedHeapMB": 213.21,
+      "bodyTextChars": 2035,
+      "fps": null
+    },
+    {
+      "route": "predictions",
+      "label": "Predictions",
+      "switchPaintMs": 666,
+      "usedHeapMB": 222.55,
+      "bodyTextChars": 2949,
+      "fps": null
+    },
+    {
+      "route": "work-orders",
+      "label": "Work Orders",
+      "switchPaintMs": 509,
+      "usedHeapMB": 223.98,
+      "bodyTextChars": 3175,
+      "fps": null
+    },
+    {
+      "route": "reliability",
+      "label": "Reliability",
+      "switchPaintMs": 202,
+      "usedHeapMB": 195.57,
+      "bodyTextChars": 2183,
+      "fps": null
+    },
+    {
+      "route": "lifecycle/P-101",
+      "label": "Lifecycle",
+      "switchPaintMs": 555,
+      "usedHeapMB": 198.67,
+      "bodyTextChars": 2444,
+      "fps": null
+    },
+    {
+      "route": "gateway",
+      "label": "Gateway",
+      "switchPaintMs": 189,
+      "usedHeapMB": 200.5,
+      "bodyTextChars": 3681,
+      "fps": null
+    }
+  ],
+  "cachedP101SwitchMs": 66,
+  "cwruUiVerification": {
+    "openedFftTab": true,
+    "clickedToggle": true,
+    "renderedRealDataset": true
+  },
+  "simulatorUiVerification": {
+    "openedSimTab": true,
+    "renderedMonteCarloAndArchard": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": []
+}

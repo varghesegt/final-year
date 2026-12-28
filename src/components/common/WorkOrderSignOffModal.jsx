@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { X, CheckCircle2, ClipboardCheck } from 'lucide-react';
 import { SignaturePad } from './SignaturePad';
 
@@ -11,6 +11,13 @@ export function WorkOrderSignOffModal({ workOrder, onClose, onConfirmSignOff }) 
     lubricationDone: true,
     vibrationRetested: true,
   });
+
+  useEffect(() => {
+    if (!workOrder) return undefined;
+    const handleKey = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [workOrder, onClose]);
 
   if (!workOrder) return null;
 
@@ -32,25 +39,12 @@ export function WorkOrderSignOffModal({ workOrder, onClose, onConfirmSignOff }) 
   };
 
   return (
-    <div style={{
-      position: 'fixed', inset: 0, zIndex: 9999,
-      background: 'rgba(17, 24, 39, 0.5)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
-    }}>
-      <div style={{
-        background: 'var(--bg-primary)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-xl)',
-        maxWidth: '520px', width: '100%', maxHeight: '90vh',
-        boxShadow: 'var(--shadow-xl)',
-        overflow: 'hidden', display: 'flex', flexDirection: 'column'
-      }}>
-        <div style={{
-          padding: '14px 20px',
-          borderBottom: '1px solid var(--border-subtle)',
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-          background: 'var(--bg-tertiary)'
-        }}>
+    <div
+      className="modal-overlay"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div className="modal-dialog">
+        <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <ClipboardCheck size={16} strokeWidth={1.75} style={{ color: 'var(--status-healthy)' }} />
             <div>
@@ -64,7 +58,7 @@ export function WorkOrderSignOffModal({ workOrder, onClose, onConfirmSignOff }) 
           </div>
           <button
             onClick={onClose}
-            style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex' }}
+            className="modal-close-btn"
             aria-label="Close"
           >
             <X size={16} strokeWidth={1.75} />

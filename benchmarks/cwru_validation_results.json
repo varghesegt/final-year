@@ -1,0 +1,1372 @@
+{
+  "dataset": {
+    "name": "Case Western Reserve University (CWRU) Bearing Data Center",
+    "sourceUrl": "https://engineering.case.edu/bearingdatacenter",
+    "reference": "Smith, W. A., & Randall, R. B. (2015). Rolling element bearing diagnostics using the Case Western Reserve University data: A benchmark study. MSSP, 64-65, 100-131.",
+    "bearing": "SKF 6205-2RS JEM (Drive-End)",
+    "geometry": {
+      "balls": 9,
+      "ballDiaIn": 0.3126,
+      "pitchDiaIn": 1.537,
+      "bpfoMult": 3.5848,
+      "bpfiMult": 5.4152,
+      "bsfMult": 2.3567,
+      "ftfMult": 0.3983
+    },
+    "classes": [
+      "Normal",
+      "InnerRace",
+      "Ball",
+      "OuterRace"
+    ],
+    "loadsHp": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "harmonizedSampleRateHz": 12000,
+    "windowLength": 4096,
+    "windowDurationSec": 0.3413,
+    "freqResolutionHz": 2.9297,
+    "totalRecordings": 40,
+    "totalWindows": 1146,
+    "classWindowCounts": {
+      "Normal": 101,
+      "InnerRace": 349,
+      "Ball": 348,
+      "OuterRace": 348
+    },
+    "validationProtocol": "Leave-One-Load-Out Cross-Validation (LOLO-CV: 4 folds, zero load overlap between train and test)"
+  },
+  "manifest": [
+    {
+      "recordId": 97,
+      "file": "97_Normal_0HP.mat",
+      "matKey": "X097_DE_time",
+      "sha256": "16bf48babcf1c7ac224bc1a81cd9eafdb27e42d5cf559761907e067e8eeadf3c",
+      "sizeBytes": 3903344,
+      "rawLabel": "Normal",
+      "faultClass": "Normal",
+      "faultDiameter": "none",
+      "loadHp": 0,
+      "rpm": 1796,
+      "originalSampleRateHz": 48000,
+      "originalSamples": 243938,
+      "resampledSamples12k": 60985,
+      "windowsUsed4096": 14,
+      "rawKurtosisPearson": 2.76,
+      "rawRmsG": 0.0738,
+      "processingNote": "Polyphase anti-alias decimated 48 kHz -> 12 kHz (1/4)"
+    },
+    {
+      "recordId": 98,
+      "file": "98_Normal_1HP.mat",
+      "matKey": "X098_DE_time",
+      "sha256": "37e6612c05e65c415dcfa2ab27a3fda648a5863160fa898b884a14743044e045",
+      "sizeBytes": 7742720,
+      "rawLabel": "Normal",
+      "faultClass": "Normal",
+      "faultDiameter": "none",
+      "loadHp": 1,
+      "rpm": 1772,
+      "originalSampleRateHz": 48000,
+      "originalSamples": 483903,
+      "resampledSamples12k": 120976,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 2.93,
+      "rawRmsG": 0.0664,
+      "processingNote": "Polyphase anti-alias decimated 48 kHz -> 12 kHz (1/4)"
+    },
+    {
+      "recordId": 99,
+      "file": "99_Normal_2HP.mat",
+      "matKey": "X099_DE_time",
+      "sha256": "4b97e6b5361f45efb6951dc3b1aebcdb3b89cb69d0f96d6f5c297dd9f45eee75",
+      "sizeBytes": 15503928,
+      "rawLabel": "Normal",
+      "faultClass": "Normal",
+      "faultDiameter": "none",
+      "loadHp": 2,
+      "rpm": 1750,
+      "originalSampleRateHz": 48000,
+      "originalSamples": 485063,
+      "resampledSamples12k": 121266,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 2.93,
+      "rawRmsG": 0.0643,
+      "processingNote": "Polyphase anti-alias decimated 48 kHz -> 12 kHz (1/4)"
+    },
+    {
+      "recordId": 100,
+      "file": "100_Normal_3HP.mat",
+      "matKey": "X100_DE_time",
+      "sha256": "88a5990cb541320e91505a1d72139e1993500ffe6e292a451011667f4138ca78",
+      "sizeBytes": 7770624,
+      "rawLabel": "Normal",
+      "faultClass": "Normal",
+      "faultDiameter": "none",
+      "loadHp": 3,
+      "rpm": 1725,
+      "originalSampleRateHz": 48000,
+      "originalSamples": 485643,
+      "resampledSamples12k": 121411,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 2.96,
+      "rawRmsG": 0.0659,
+      "processingNote": "Polyphase anti-alias decimated 48 kHz -> 12 kHz (1/4)"
+    },
+    {
+      "recordId": 105,
+      "file": "105_IR007_0HP.mat",
+      "matKey": "X105_DE_time",
+      "sha256": "f80b0ea04fd06b372a0eaec7c056543ea37e4bb4727a5b173d2a5bacd2aa9cab",
+      "sizeBytes": 2910768,
+      "rawLabel": "IR007",
+      "faultClass": "InnerRace",
+      "faultDiameter": "0.007 in",
+      "loadHp": 0,
+      "rpm": 1797,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121265,
+      "resampledSamples12k": 121265,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 5.4,
+      "rawRmsG": 0.2915,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 106,
+      "file": "106_IR007_1HP.mat",
+      "matKey": "X106_DE_time",
+      "sha256": "e5cec7cdd138e6cd1deb9ed8634e5aaa9bc1bd7094ddc075bff606580eb6e883",
+      "sizeBytes": 2928192,
+      "rawLabel": "IR007",
+      "faultClass": "InnerRace",
+      "faultDiameter": "0.007 in",
+      "loadHp": 1,
+      "rpm": 1772,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121991,
+      "resampledSamples12k": 121991,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 5.54,
+      "rawRmsG": 0.2929,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 107,
+      "file": "107_IR007_2HP.mat",
+      "matKey": "X107_DE_time",
+      "sha256": "111ba8996a115684661a13c913bd74d8029a59294492f88aec7b03e175fdd388",
+      "sizeBytes": 2931672,
+      "rawLabel": "IR007",
+      "faultClass": "InnerRace",
+      "faultDiameter": "0.007 in",
+      "loadHp": 2,
+      "rpm": 1748,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 122136,
+      "resampledSamples12k": 122136,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 5.56,
+      "rawRmsG": 0.2995,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 108,
+      "file": "108_IR007_3HP.mat",
+      "matKey": "X108_DE_time",
+      "sha256": "d415f0e65128bfa0b118c2051c988fb0dc6ce3e4c8aa45fdc5ad1d0967462e7d",
+      "sizeBytes": 2950416,
+      "rawLabel": "IR007",
+      "faultClass": "InnerRace",
+      "faultDiameter": "0.007 in",
+      "loadHp": 3,
+      "rpm": 1721,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 122917,
+      "resampledSamples12k": 122917,
+      "windowsUsed4096": 30,
+      "rawKurtosisPearson": 5.29,
+      "rawRmsG": 0.3136,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 118,
+      "file": "118_B007_0HP.mat",
+      "matKey": "X118_DE_time",
+      "sha256": "b00628f8dd8d1d930af77fa465d1e5cdb385fe259489053f91f3680bda7f640e",
+      "sizeBytes": 2942112,
+      "rawLabel": "B007",
+      "faultClass": "Ball",
+      "faultDiameter": "0.007 in",
+      "loadHp": 0,
+      "rpm": 1796,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 122571,
+      "resampledSamples12k": 122571,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 2.98,
+      "rawRmsG": 0.1392,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 119,
+      "file": "119_B007_1HP.mat",
+      "matKey": "X119_DE_time",
+      "sha256": "bc72d9df7668219e004a0f711232b23ec0aed393eb9bd8f9f5483426f6b51330",
+      "sizeBytes": 2914248,
+      "rawLabel": "B007",
+      "faultClass": "Ball",
+      "faultDiameter": "0.007 in",
+      "loadHp": 1,
+      "rpm": 1772,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121410,
+      "resampledSamples12k": 121410,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 2.96,
+      "rawRmsG": 0.1391,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 120,
+      "file": "120_B007_2HP.mat",
+      "matKey": "X120_DE_time",
+      "sha256": "e0b7a584c49af52335ff0904a97d4afcf02d045625c582de63a7c85ce10b489c",
+      "sizeBytes": 2917752,
+      "rawLabel": "B007",
+      "faultClass": "Ball",
+      "faultDiameter": "0.007 in",
+      "loadHp": 2,
+      "rpm": 1748,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121556,
+      "resampledSamples12k": 121556,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 2.83,
+      "rawRmsG": 0.1473,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 121,
+      "file": "121_B007_3HP.mat",
+      "matKey": "X121_DE_time",
+      "sha256": "52f686e984ba8e9b04a047a57416271cdb322cee57ee105dce58926a24b966cb",
+      "sizeBytes": 2917752,
+      "rawLabel": "B007",
+      "faultClass": "Ball",
+      "faultDiameter": "0.007 in",
+      "loadHp": 3,
+      "rpm": 1722,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121556,
+      "resampledSamples12k": 121556,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 2.89,
+      "rawRmsG": 0.1536,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 130,
+      "file": "130_OR007_0HP.mat",
+      "matKey": "X130_DE_time",
+      "sha256": "35a095307d0971477049b343a1b5981dde465a58fb7f233ad89b035068c1717d",
+      "sizeBytes": 2928192,
+      "rawLabel": "OR007",
+      "faultClass": "OuterRace",
+      "faultDiameter": "0.007 in",
+      "loadHp": 0,
+      "rpm": 1796,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121991,
+      "resampledSamples12k": 121991,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 7.65,
+      "rawRmsG": 0.6695,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 131,
+      "file": "131_OR007_1HP.mat",
+      "matKey": "X131_DE_time",
+      "sha256": "7883f7b83beadc54b2f301767f9145ce07055707182fb0278fdf0a6bb53ce3cb",
+      "sizeBytes": 2938632,
+      "rawLabel": "OR007",
+      "faultClass": "OuterRace",
+      "faultDiameter": "0.007 in",
+      "loadHp": 1,
+      "rpm": 1773,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 122426,
+      "resampledSamples12k": 122426,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 7.59,
+      "rawRmsG": 0.5919,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 132,
+      "file": "132_OR007_2HP.mat",
+      "matKey": "X132_DE_time",
+      "sha256": "17a69ed5d2270b42532e678e35bbe2fa04a2cc413cf2bf9e88c7692de8662d18",
+      "sizeBytes": 2914248,
+      "rawLabel": "OR007",
+      "faultClass": "OuterRace",
+      "faultDiameter": "0.007 in",
+      "loadHp": 2,
+      "rpm": 1750,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121410,
+      "resampledSamples12k": 121410,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 7.85,
+      "rawRmsG": 0.5702,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 133,
+      "file": "133_OR007_3HP.mat",
+      "matKey": "X133_DE_time",
+      "sha256": "53f076cb0d905cf46bffaee7736abce8224ffed777deed03c0c863d762a90c71",
+      "sizeBytes": 2942112,
+      "rawLabel": "OR007",
+      "faultClass": "OuterRace",
+      "faultDiameter": "0.007 in",
+      "loadHp": 3,
+      "rpm": 1725,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 122571,
+      "resampledSamples12k": 122571,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 7.96,
+      "rawRmsG": 0.5804,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 169,
+      "file": "169_IR014_0HP.mat",
+      "matKey": "X169_DE_time",
+      "sha256": "f5448673725c4ea2735fe7d3fe4b16ad82b217eac6b62c4bf351c4549b0a5229",
+      "sizeBytes": 2924712,
+      "rawLabel": "IR014",
+      "faultClass": "InnerRace",
+      "faultDiameter": "0.014 in",
+      "loadHp": 0,
+      "rpm": 1796,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121846,
+      "resampledSamples12k": 121846,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 21.96,
+      "rawRmsG": 0.1978,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 170,
+      "file": "170_IR014_1HP.mat",
+      "matKey": "X170_DE_time",
+      "sha256": "bcb73a5208b67265468232a2e342f53719850901671d0ee28494f3af97621f46",
+      "sizeBytes": 2924712,
+      "rawLabel": "IR014",
+      "faultClass": "InnerRace",
+      "faultDiameter": "0.014 in",
+      "loadHp": 1,
+      "rpm": 1774,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121846,
+      "resampledSamples12k": 121846,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 22.08,
+      "rawRmsG": 0.1655,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 171,
+      "file": "171_IR014_2HP.mat",
+      "matKey": "X171_DE_time",
+      "sha256": "63d0fdc1a68e64610ddfaf56a9c224d6137ab7b5c0d318eea1d542b9e5ffc029",
+      "sizeBytes": 2924712,
+      "rawLabel": "IR014",
+      "faultClass": "InnerRace",
+      "faultDiameter": "0.014 in",
+      "loadHp": 2,
+      "rpm": 1752,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121846,
+      "resampledSamples12k": 121846,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 21.69,
+      "rawRmsG": 0.1631,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 172,
+      "file": "172_IR014_3HP.mat",
+      "matKey": "X172_DE_time",
+      "sha256": "f75170ceef70d5da475671de0d2e52a0acd9b3883ad422b6deaf2907d888ba24",
+      "sizeBytes": 2921232,
+      "rawLabel": "IR014",
+      "faultClass": "InnerRace",
+      "faultDiameter": "0.014 in",
+      "loadHp": 3,
+      "rpm": 1728,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121701,
+      "resampledSamples12k": 121701,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 18.16,
+      "rawRmsG": 0.1808,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 185,
+      "file": "185_B014_0HP.mat",
+      "matKey": "X185_DE_time",
+      "sha256": "5bea2c60f177215ba3ec4ae287faf745d7e14aed1a12efe9e37b27c27044bafc",
+      "sizeBytes": 2924712,
+      "rawLabel": "B014",
+      "faultClass": "Ball",
+      "faultDiameter": "0.014 in",
+      "loadHp": 0,
+      "rpm": 1796,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121846,
+      "resampledSamples12k": 121846,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 17.77,
+      "rawRmsG": 0.1527,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 186,
+      "file": "186_B014_1HP.mat",
+      "matKey": "X186_DE_time",
+      "sha256": "1b3b6f3ad38e891feaa8026fe957b34f62f9082785089cc74f6878acdfe88ec5",
+      "sizeBytes": 2931672,
+      "rawLabel": "B014",
+      "faultClass": "Ball",
+      "faultDiameter": "0.014 in",
+      "loadHp": 1,
+      "rpm": 1772,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 122136,
+      "resampledSamples12k": 122136,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 8.84,
+      "rawRmsG": 0.1409,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 187,
+      "file": "187_B014_2HP.mat",
+      "matKey": "X187_DE_time",
+      "sha256": "0f1338cce89beb5c8d8e5e154579bc576354e7c7d1617ebd1759662c6f3100b2",
+      "sizeBytes": 2928192,
+      "rawLabel": "B014",
+      "faultClass": "Ball",
+      "faultDiameter": "0.014 in",
+      "loadHp": 2,
+      "rpm": 1749,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121991,
+      "resampledSamples12k": 121991,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 9.75,
+      "rawRmsG": 0.1435,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 188,
+      "file": "188_B014_3HP.mat",
+      "matKey": "X188_DE_time",
+      "sha256": "1981614324d653c2522bea68fd4fd87e337495b117d12596db67abd1e10e7443",
+      "sizeBytes": 2931672,
+      "rawLabel": "B014",
+      "faultClass": "Ball",
+      "faultDiameter": "0.014 in",
+      "loadHp": 3,
+      "rpm": 1724,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 122136,
+      "resampledSamples12k": 122136,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 14.86,
+      "rawRmsG": 0.1337,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 197,
+      "file": "197_OR014_0HP.mat",
+      "matKey": "X197_DE_time",
+      "sha256": "fa571b47cd942f9514a920b403fb7c053cd442bb2963a360a96d0f61432f03e9",
+      "sizeBytes": 2924712,
+      "rawLabel": "OR014",
+      "faultClass": "OuterRace",
+      "faultDiameter": "0.014 in",
+      "loadHp": 0,
+      "rpm": 1796,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121846,
+      "resampledSamples12k": 121846,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 3.06,
+      "rawRmsG": 0.1007,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 198,
+      "file": "198_OR014_1HP.mat",
+      "matKey": "X198_DE_time",
+      "sha256": "dbd58e4585ca8f8332c708b15936987ec0990ca701359fd2483dae2719df5b49",
+      "sizeBytes": 2931672,
+      "rawLabel": "OR014",
+      "faultClass": "OuterRace",
+      "faultDiameter": "0.014 in",
+      "loadHp": 1,
+      "rpm": 1772,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 122136,
+      "resampledSamples12k": 122136,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 2.94,
+      "rawRmsG": 0.0936,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 199,
+      "file": "199_OR014_2HP.mat",
+      "matKey": "X199_DE_time",
+      "sha256": "ca4e6407fdb68845a6973da6028477911a62d018580063749fe956441be95cf2",
+      "sizeBytes": 2924712,
+      "rawLabel": "OR014",
+      "faultClass": "OuterRace",
+      "faultDiameter": "0.014 in",
+      "loadHp": 2,
+      "rpm": 1749,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121846,
+      "resampledSamples12k": 121846,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 3.02,
+      "rawRmsG": 0.0968,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 200,
+      "file": "200_OR014_3HP.mat",
+      "matKey": "X200_DE_time",
+      "sha256": "2526483d2701220a700df8e6c9db0c527641b0887225907f4096610dd7120f4b",
+      "sizeBytes": 2928192,
+      "rawLabel": "OR014",
+      "faultClass": "OuterRace",
+      "faultDiameter": "0.014 in",
+      "loadHp": 3,
+      "rpm": 1723,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121991,
+      "resampledSamples12k": 121991,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 3.8,
+      "rawRmsG": 0.0947,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 209,
+      "file": "209_IR021_0HP.mat",
+      "matKey": "X209_DE_time",
+      "sha256": "9f723d6d9d2eba714c6dc50f99321dffa73d8b1e4d3605675b2c2251511eff80",
+      "sizeBytes": 2931672,
+      "rawLabel": "IR021",
+      "faultClass": "InnerRace",
+      "faultDiameter": "0.021 in",
+      "loadHp": 0,
+      "rpm": 1797,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 122136,
+      "resampledSamples12k": 122136,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 7.45,
+      "rawRmsG": 0.5254,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 210,
+      "file": "210_IR021_1HP.mat",
+      "matKey": "X210_DE_time",
+      "sha256": "596692397e77e129a00f7b7a61c4c3ffd6c7a59979b89039e7f70a7431cce1c7",
+      "sizeBytes": 2917752,
+      "rawLabel": "IR021",
+      "faultClass": "InnerRace",
+      "faultDiameter": "0.021 in",
+      "loadHp": 1,
+      "rpm": 1774,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121556,
+      "resampledSamples12k": 121556,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 7.67,
+      "rawRmsG": 0.4418,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 211,
+      "file": "211_IR021_2HP.mat",
+      "matKey": "X211_DE_time",
+      "sha256": "8296a02ee489c2d16cbd9fc278ca2e29b22475cec70ebe840558c78b6b743dc1",
+      "sizeBytes": 2924712,
+      "rawLabel": "IR021",
+      "faultClass": "InnerRace",
+      "faultDiameter": "0.021 in",
+      "loadHp": 2,
+      "rpm": 1752,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121846,
+      "resampledSamples12k": 121846,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 8.06,
+      "rawRmsG": 0.4889,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 212,
+      "file": "212_IR021_3HP.mat",
+      "matKey": "X212_DE_time",
+      "sha256": "bfe13761f545a26b217db897a12d27e16fec74306aa86ade8dbdc8ebe587c253",
+      "sizeBytes": 2928192,
+      "rawLabel": "IR021",
+      "faultClass": "InnerRace",
+      "faultDiameter": "0.021 in",
+      "loadHp": 3,
+      "rpm": 1728,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121991,
+      "resampledSamples12k": 121991,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 8.35,
+      "rawRmsG": 0.4487,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 222,
+      "file": "222_B021_0HP.mat",
+      "matKey": "X222_DE_time",
+      "sha256": "fcc0ee740fa123b1f4683f555458891719efb2857afd9fdee63e8fde0ed14469",
+      "sizeBytes": 2928192,
+      "rawLabel": "B021",
+      "faultClass": "Ball",
+      "faultDiameter": "0.021 in",
+      "loadHp": 0,
+      "rpm": 1796,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121991,
+      "resampledSamples12k": 121991,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 8.55,
+      "rawRmsG": 0.1356,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 223,
+      "file": "223_B021_1HP.mat",
+      "matKey": "X223_DE_time",
+      "sha256": "7287410fd2217e3b332c5ab4732a68963be046d7d17bd40efa41cabe6a0514e5",
+      "sizeBytes": 2921232,
+      "rawLabel": "B021",
+      "faultClass": "Ball",
+      "faultDiameter": "0.021 in",
+      "loadHp": 1,
+      "rpm": 1774,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121701,
+      "resampledSamples12k": 121701,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 9.41,
+      "rawRmsG": 0.1291,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 224,
+      "file": "224_B021_2HP.mat",
+      "matKey": "X224_DE_time",
+      "sha256": "8a16894c2ff4d6bcdb9f4c345c0d5f13737b3bd6d15015d6b566c86e7a3ee7b7",
+      "sizeBytes": 2931672,
+      "rawLabel": "B021",
+      "faultClass": "Ball",
+      "faultDiameter": "0.021 in",
+      "loadHp": 2,
+      "rpm": 1754,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 122136,
+      "resampledSamples12k": 122136,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 3.3,
+      "rawRmsG": 0.1073,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 225,
+      "file": "225_B021_3HP.mat",
+      "matKey": "X225_DE_time",
+      "sha256": "ece92fa141af03473fdfca80d00d9112472a20340224514e79979c6ddc97a6cf",
+      "sizeBytes": 2931672,
+      "rawLabel": "B021",
+      "faultClass": "Ball",
+      "faultDiameter": "0.021 in",
+      "loadHp": 3,
+      "rpm": 1729,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 122136,
+      "resampledSamples12k": 122136,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 3.11,
+      "rawRmsG": 0.118,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 234,
+      "file": "234_OR021_0HP.mat",
+      "matKey": "X234_DE_time",
+      "sha256": "ebcbdb96612e8085bbdbf81f0e5e8e8a8d1a693d1ec559c4894f7792771aa9b2",
+      "sizeBytes": 2938632,
+      "rawLabel": "OR021",
+      "faultClass": "OuterRace",
+      "faultDiameter": "0.021 in",
+      "loadHp": 0,
+      "rpm": 1796,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 122426,
+      "resampledSamples12k": 122426,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 21.01,
+      "rawRmsG": 0.5832,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 235,
+      "file": "235_OR021_1HP.mat",
+      "matKey": "X235_DE_time",
+      "sha256": "667e4bf1f213f92d10dca71d494ad002d8fd22bfd8004b31a4c71ccf0d764b66",
+      "sizeBytes": 2928192,
+      "rawLabel": "OR021",
+      "faultClass": "OuterRace",
+      "faultDiameter": "0.021 in",
+      "loadHp": 1,
+      "rpm": 1771,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121991,
+      "resampledSamples12k": 121991,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 21.97,
+      "rawRmsG": 0.5614,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 236,
+      "file": "236_OR021_2HP.mat",
+      "matKey": "X236_DE_time",
+      "sha256": "c411d6d9826cba8073430555dc833e05fcbe4c38535f3eb7f03c525ea6797589",
+      "sizeBytes": 2935152,
+      "rawLabel": "OR021",
+      "faultClass": "OuterRace",
+      "faultDiameter": "0.021 in",
+      "loadHp": 2,
+      "rpm": 1748,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 122281,
+      "resampledSamples12k": 122281,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 23.16,
+      "rawRmsG": 0.57,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    },
+    {
+      "recordId": 237,
+      "file": "237_OR021_3HP.mat",
+      "matKey": "X237_DE_time",
+      "sha256": "233d1edb2daa963658369119e389e30f02aca551dd7bb028ab33e7ba63edfd20",
+      "sizeBytes": 2928192,
+      "rawLabel": "OR021",
+      "faultClass": "OuterRace",
+      "faultDiameter": "0.021 in",
+      "loadHp": 3,
+      "rpm": 1721,
+      "originalSampleRateHz": 12000,
+      "originalSamples": 121991,
+      "resampledSamples12k": 121991,
+      "windowsUsed4096": 29,
+      "rawKurtosisPearson": 23.54,
+      "rawRmsG": 0.559,
+      "processingNote": "Native 12 kHz Drive-End channel"
+    }
+  ],
+  "benchmarkResults": [
+    {
+      "model": "RMS Threshold Only (LogReg)",
+      "featureSet": "rms_only",
+      "featureCount": 1,
+      "features": [
+        "rms_g"
+      ],
+      "accuracyPct": 71.2,
+      "foldAccStdPct": 2.55,
+      "macroPrecisionPct": 80.52,
+      "macroRecallPct": 76.33,
+      "macroF1Pct": 75.07,
+      "perLoadAccuracyPct": {
+        "0HP": 75.64,
+        "1HP": 69.31,
+        "2HP": 70.0,
+        "3HP": 70.1
+      },
+      "perClass": {
+        "Normal": {
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "support": 101
+        },
+        "InnerRace": {
+          "precisionPct": 92.99,
+          "recallPct": 41.83,
+          "f1Pct": 57.71,
+          "support": 349
+        },
+        "Ball": {
+          "precisionPct": 62.41,
+          "recallPct": 96.84,
+          "f1Pct": 75.9,
+          "support": 348
+        },
+        "OuterRace": {
+          "precisionPct": 66.67,
+          "recallPct": 66.67,
+          "f1Pct": 66.67,
+          "support": 348
+        }
+      },
+      "confusionMatrix": [
+        [
+          101,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          146,
+          87,
+          116
+        ],
+        [
+          0,
+          11,
+          337,
+          0
+        ],
+        [
+          0,
+          0,
+          116,
+          232
+        ]
+      ]
+    },
+    {
+      "model": "Time-Domain Only (Gaussian NB)",
+      "featureSet": "time_domain",
+      "featureCount": 9,
+      "features": [
+        "rms_g",
+        "std_g",
+        "peak_g",
+        "p2p_g",
+        "crest",
+        "skew",
+        "kurtosis",
+        "shape_factor",
+        "impulse_factor"
+      ],
+      "accuracyPct": 84.82,
+      "foldAccStdPct": 5.44,
+      "macroPrecisionPct": 89.4,
+      "macroRecallPct": 85.04,
+      "macroF1Pct": 86.1,
+      "perLoadAccuracyPct": {
+        "0HP": 75.27,
+        "1HP": 87.93,
+        "2HP": 87.59,
+        "3HP": 87.97
+      },
+      "perClass": {
+        "Normal": {
+          "precisionPct": 100.0,
+          "recallPct": 86.14,
+          "f1Pct": 92.55,
+          "support": 101
+        },
+        "InnerRace": {
+          "precisionPct": 90.67,
+          "recallPct": 97.42,
+          "f1Pct": 93.92,
+          "support": 349
+        },
+        "Ball": {
+          "precisionPct": 70.65,
+          "recallPct": 89.94,
+          "f1Pct": 79.14,
+          "support": 348
+        },
+        "OuterRace": {
+          "precisionPct": 96.27,
+          "recallPct": 66.67,
+          "f1Pct": 78.78,
+          "support": 348
+        }
+      },
+      "confusionMatrix": [
+        [
+          87,
+          0,
+          14,
+          0
+        ],
+        [
+          0,
+          340,
+          0,
+          9
+        ],
+        [
+          0,
+          35,
+          313,
+          0
+        ],
+        [
+          0,
+          0,
+          116,
+          232
+        ]
+      ]
+    },
+    {
+      "model": "Time-Domain Only (LogReg)",
+      "featureSet": "time_domain",
+      "featureCount": 9,
+      "features": [
+        "rms_g",
+        "std_g",
+        "peak_g",
+        "p2p_g",
+        "crest",
+        "skew",
+        "kurtosis",
+        "shape_factor",
+        "impulse_factor"
+      ],
+      "accuracyPct": 83.42,
+      "foldAccStdPct": 6.86,
+      "macroPrecisionPct": 86.71,
+      "macroRecallPct": 86.18,
+      "macroF1Pct": 86.06,
+      "perLoadAccuracyPct": {
+        "0HP": 83.64,
+        "1HP": 88.97,
+        "2HP": 88.97,
+        "3HP": 72.16
+      },
+      "perClass": {
+        "Normal": {
+          "precisionPct": 98.04,
+          "recallPct": 99.01,
+          "f1Pct": 98.52,
+          "support": 101
+        },
+        "InnerRace": {
+          "precisionPct": 94.83,
+          "recallPct": 89.4,
+          "f1Pct": 92.04,
+          "support": 349
+        },
+        "Ball": {
+          "precisionPct": 72.3,
+          "recallPct": 88.51,
+          "f1Pct": 79.59,
+          "support": 348
+        },
+        "OuterRace": {
+          "precisionPct": 81.66,
+          "recallPct": 67.82,
+          "f1Pct": 74.1,
+          "support": 348
+        }
+      },
+      "confusionMatrix": [
+        [
+          100,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          312,
+          7,
+          30
+        ],
+        [
+          0,
+          17,
+          308,
+          23
+        ],
+        [
+          2,
+          0,
+          110,
+          236
+        ]
+      ]
+    },
+    {
+      "model": "Time-Domain Only (Random Forest)",
+      "featureSet": "time_domain",
+      "featureCount": 9,
+      "features": [
+        "rms_g",
+        "std_g",
+        "peak_g",
+        "p2p_g",
+        "crest",
+        "skew",
+        "kurtosis",
+        "shape_factor",
+        "impulse_factor"
+      ],
+      "accuracyPct": 94.59,
+      "foldAccStdPct": 4.12,
+      "macroPrecisionPct": 95.61,
+      "macroRecallPct": 95.55,
+      "macroF1Pct": 95.57,
+      "perLoadAccuracyPct": {
+        "0HP": 92.73,
+        "1HP": 100.0,
+        "2HP": 96.55,
+        "3HP": 89.0
+      },
+      "perClass": {
+        "Normal": {
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "support": 101
+        },
+        "InnerRace": {
+          "precisionPct": 97.02,
+          "recallPct": 93.41,
+          "f1Pct": 95.18,
+          "support": 349
+        },
+        "Ball": {
+          "precisionPct": 89.72,
+          "recallPct": 92.82,
+          "f1Pct": 91.24,
+          "support": 348
+        },
+        "OuterRace": {
+          "precisionPct": 95.7,
+          "recallPct": 95.98,
+          "f1Pct": 95.84,
+          "support": 348
+        }
+      },
+      "confusionMatrix": [
+        [
+          101,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          326,
+          23,
+          0
+        ],
+        [
+          0,
+          10,
+          323,
+          15
+        ],
+        [
+          0,
+          0,
+          14,
+          334
+        ]
+      ]
+    },
+    {
+      "model": "TD + FFT + Hilbert Env (Gaussian NB)",
+      "featureSet": "td_fft_env",
+      "featureCount": 16,
+      "features": [
+        "rms_g",
+        "crest",
+        "kurtosis",
+        "skew",
+        "shape_factor",
+        "impulse_factor",
+        "fft_low",
+        "fft_mid",
+        "fft_high",
+        "fft_res",
+        "env_rms",
+        "env_1x_ratio",
+        "env_2x_ratio",
+        "env_bpfo_ratio",
+        "env_bpfi_ratio",
+        "env_bsf_ratio"
+      ],
+      "accuracyPct": 86.56,
+      "foldAccStdPct": 4.17,
+      "macroPrecisionPct": 90.95,
+      "macroRecallPct": 86.48,
+      "macroF1Pct": 87.5,
+      "perLoadAccuracyPct": {
+        "0HP": 79.27,
+        "1HP": 88.97,
+        "2HP": 89.31,
+        "3HP": 88.32
+      },
+      "perClass": {
+        "Normal": {
+          "precisionPct": 100.0,
+          "recallPct": 86.14,
+          "f1Pct": 92.55,
+          "support": 101
+        },
+        "InnerRace": {
+          "precisionPct": 95.36,
+          "recallPct": 100.0,
+          "f1Pct": 97.62,
+          "support": 349
+        },
+        "Ball": {
+          "precisionPct": 71.37,
+          "recallPct": 93.1,
+          "f1Pct": 80.8,
+          "support": 348
+        },
+        "OuterRace": {
+          "precisionPct": 97.07,
+          "recallPct": 66.67,
+          "f1Pct": 79.05,
+          "support": 348
+        }
+      },
+      "confusionMatrix": [
+        [
+          87,
+          0,
+          14,
+          0
+        ],
+        [
+          0,
+          349,
+          0,
+          0
+        ],
+        [
+          0,
+          17,
+          324,
+          7
+        ],
+        [
+          0,
+          0,
+          116,
+          232
+        ]
+      ]
+    },
+    {
+      "model": "TD + FFT + Hilbert Env (LogReg)",
+      "featureSet": "td_fft_env",
+      "featureCount": 16,
+      "features": [
+        "rms_g",
+        "crest",
+        "kurtosis",
+        "skew",
+        "shape_factor",
+        "impulse_factor",
+        "fft_low",
+        "fft_mid",
+        "fft_high",
+        "fft_res",
+        "env_rms",
+        "env_1x_ratio",
+        "env_2x_ratio",
+        "env_bpfo_ratio",
+        "env_bpfi_ratio",
+        "env_bsf_ratio"
+      ],
+      "accuracyPct": 96.95,
+      "foldAccStdPct": 2.09,
+      "macroPrecisionPct": 97.53,
+      "macroRecallPct": 96.79,
+      "macroF1Pct": 97.14,
+      "perLoadAccuracyPct": {
+        "0HP": 96.36,
+        "1HP": 99.31,
+        "2HP": 98.28,
+        "3HP": 93.81
+      },
+      "perClass": {
+        "Normal": {
+          "precisionPct": 100.0,
+          "recallPct": 96.04,
+          "f1Pct": 97.98,
+          "support": 101
+        },
+        "InnerRace": {
+          "precisionPct": 99.41,
+          "recallPct": 96.85,
+          "f1Pct": 98.11,
+          "support": 349
+        },
+        "Ball": {
+          "precisionPct": 94.15,
+          "recallPct": 97.13,
+          "f1Pct": 95.62,
+          "support": 348
+        },
+        "OuterRace": {
+          "precisionPct": 96.57,
+          "recallPct": 97.13,
+          "f1Pct": 96.85,
+          "support": 348
+        }
+      },
+      "confusionMatrix": [
+        [
+          97,
+          0,
+          1,
+          3
+        ],
+        [
+          0,
+          338,
+          11,
+          0
+        ],
+        [
+          0,
+          1,
+          338,
+          9
+        ],
+        [
+          0,
+          1,
+          9,
+          338
+        ]
+      ]
+    },
+    {
+      "model": "TD + FFT + Hilbert Env (Random Forest)",
+      "featureSet": "td_fft_env",
+      "featureCount": 16,
+      "features": [
+        "rms_g",
+        "crest",
+        "kurtosis",
+        "skew",
+        "shape_factor",
+        "impulse_factor",
+        "fft_low",
+        "fft_mid",
+        "fft_high",
+        "fft_res",
+        "env_rms",
+        "env_1x_ratio",
+        "env_2x_ratio",
+        "env_bpfo_ratio",
+        "env_bpfi_ratio",
+        "env_bsf_ratio"
+      ],
+      "accuracyPct": 99.56,
+      "foldAccStdPct": 0.74,
+      "macroPrecisionPct": 99.65,
+      "macroRecallPct": 99.64,
+      "macroF1Pct": 99.64,
+      "perLoadAccuracyPct": {
+        "0HP": 100.0,
+        "1HP": 100.0,
+        "2HP": 100.0,
+        "3HP": 98.28
+      },
+      "perClass": {
+        "Normal": {
+          "precisionPct": 100.0,
+          "recallPct": 100.0,
+          "f1Pct": 100.0,
+          "support": 101
+        },
+        "InnerRace": {
+          "precisionPct": 100.0,
+          "recallPct": 99.71,
+          "f1Pct": 99.86,
+          "support": 349
+        },
+        "Ball": {
+          "precisionPct": 98.58,
+          "recallPct": 100.0,
+          "f1Pct": 99.29,
+          "support": 348
+        },
+        "OuterRace": {
+          "precisionPct": 100.0,
+          "recallPct": 98.85,
+          "f1Pct": 99.42,
+          "support": 348
+        }
+      },
+      "confusionMatrix": [
+        [
+          101,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          348,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          348,
+          0
+        ],
+        [
+          0,
+          0,
+          4,
+          344
+        ]
+      ]
+    }
+  ]
+}
