@@ -438,7 +438,7 @@
 
   <div class="cols grow">
     <div class="col">
-      <p>Severity zoning relies on one shared helper using inclusive lower bounds (≥) across every view and alarm check. For Group 2 rigid machinery (15 to 300 kW), zones map to A (&lt;1.4 mm/s), B [1.4, 2.8), C [2.8, 4.5), and D (≥4.5 mm/s); Group 1 rigid and Group 2 flexible profiles (including P-101, labeled Class II / Flexible Base in <span class="fn">industrialDatasets.js</span>) use 2.3, 4.5, and 7.1 mm/s, while the 2 hp CWRU rig uses <span class="fn">class1-small</span> (0.71, 1.8, and 4.5 mm/s). Centralizing this function fixed an earlier inconsistency where the FFT display tested strict &gt; against hard coded limits while alarm rules tested ≥ against machine specific limits.</p>
+      <p>Severity zoning relies on one shared helper using inclusive lower bounds (≥) across every view and alarm check. For Group 2 rigid machinery (15 to 300 kW), zones map to A (&lt;1.4 mm/s), B [1.4, 2.8), C [2.8, 4.5), and D (≥4.5 mm/s); Group 1 rigid and Group 2 flexible profiles (including P-101, labeled Class II / Flexible Base in <span class="fn">industrialDatasets.js</span>) use 2.3, 4.5, and 7.1 mm/s, while the 2 hp CWRU rig uses <span class="fn">class1-small</span> (0.71, 1.8, and 4.5 mm/s). ISO 10816-3:2009 formally covers machines above 15 kW; P-101 (11 kW) applies the Group 2 flexible limits configured in its dataset profile. Centralizing this function fixed an earlier inconsistency where the FFT display tested strict &gt; against hard coded limits while alarm rules tested ≥ against machine specific limits.</p>
 
       <h3>B. Archard Wear, ISO 281 Life, and Arrhenius Aging</h3>
       <p>Rotating asset scenario projections combine Archard sliding wear [10] with ISO 281:2007 basic rating life [11]. Given normal load <i>W</i> (N), sliding speed <i>v</i> (m/s), hardness <i>H</i> (7 GPa for 52100 bearing steel), and wear coefficient <i>K</i>, the volumetric wear rate is:</p>
@@ -547,7 +547,7 @@
     <div class="col">
       <h3 style="margin-top:0;">B. Cross Load Fault Classification Ablation</h3>
       <p>Evaluating a single fault diameter (0.007 in only) inflates RMS threshold accuracy because the four classes happen to occupy separate amplitude ranges on that subset. Combining 0.007, 0.014, and 0.021 in defects removes that shortcut. At 0 HP, mild outer race record 130 reads 0.6695 g RMS while medium outer race record 197 reads 0.1007 g, below both ball fault 185 (0.1527 g) and inner race fault 169 (0.1978 g). As Table III reports, RMS alone drops to 71.20% overall accuracy (41.83% recall on Inner Race, 66.67% on Outer Race).</p>
-      <p>Adding real FFT spectral bands and Hilbert envelope defect ratios produces a 13.53 percentage point gain on logistic regression (83.42% to 96.95%) and cuts fold to fold standard deviation from 6.86% to 2.09%. Random forest improves from 94.59% to 99.56%, misclassifying 5 of 1,146 held out windows (1 inner race and 4 outer race windows labeled as ball fault). Logistic regression was selected for live Node.js deployment because dot product inference requires no tree serialization. On all 22 bundled physical segments, Node.js matched Python <span class="fn">scipy</span>/<span class="fn">sklearn</span> features within 5 × 10<sup>−5</sup> g RMS and 0.0046 kurtosis (21/22 exact matches, 2.89 ms mean total time).</p>
+      <p>Adding real FFT spectral bands and Hilbert envelope defect ratios produces a 13.53 percentage point gain on logistic regression (83.42% to 96.95%) and cuts fold to fold standard deviation from 6.86% to 2.09%. Random forest improves from 94.59% to 99.56%, misclassifying 5 of 1,146 held out windows (1 inner race and 4 outer race windows labeled as ball fault). Logistic regression was selected for live Node.js deployment because dot product inference requires no tree serialization. On all 22 bundled physical segments, Node.js matched Python <span class="fn">scipy</span>/<span class="fn">sklearn</span> features within 5 × 10<sup>−5</sup> g RMS and 0.0046 kurtosis and correctly classified 21 of 22 (95.45%, with CWRU-185-B014-0HP mislabeled as Outer Race at 85.6% confidence) in 2.89 ms mean total time.</p>
     </div>
   </div>
 
@@ -629,14 +629,14 @@
   <div class="band top">
     <figure>
       <img src="figures/fig5_api_latency.png" style="width:82%;" alt="API latency p50 and p95">
-      <figcaption style="width:82%;"><strong>Fig. 5.</strong> Measured median (p50) and 95th percentile (p95) response times for primary Express 5 + SQLite endpoints across 15 warmed loopback requests on Node.js v22.21.1.</figcaption>
+      <figcaption style="width:82%;"><strong>Fig. 5.</strong> Measured median (p50) and 95th percentile (p95) response times for primary Express 5 + SQLite endpoints across warmed loopback requests on Node.js v22.21.1 (<i>n</i> = 15 for GET routes; <i>n</i> = 10 for <span class="fn">POST /api/what-if/P-101</span>).</figcaption>
     </figure>
   </div>
 
   <div class="cols grow">
     <div class="col">
       <h3 style="margin-top:0;">E. Software Performance and Browser Verification</h3>
-      <p>Every primary API route completed in under 10 ms median across 15 warmed loopback runs (Fig. 5). Compute bound endpoints stayed responsive: <span class="fn">/api/analytics/fft/P-101</span> (2,048 pt FFT and envelope) averaged 6.23 ms median, <span class="fn">/api/cwru/analyze/:id</span> (4,096 pt FFT, Hilbert envelope, and classifier) 5.82 ms, and <span class="fn">POST /api/what-if/P-101</span> (1,000 Monte Carlo trials) 5.50 ms median (6.26 ms p95).</p>
+      <p>Every primary API route completed in under 10 ms median across warmed loopback runs (<i>n</i> = 15 GET; <i>n</i> = 10 POST, Fig. 5). Compute bound endpoints stayed responsive: <span class="fn">/api/analytics/fft/P-101</span> (2,048 pt FFT and envelope) averaged 6.23 ms median, <span class="fn">/api/cwru/analyze/:id</span> (4,096 pt FFT, Hilbert envelope, and classifier) 5.82 ms, and <span class="fn">POST /api/what-if/P-101</span> (1,000 Monte Carlo trials) 5.50 ms median (6.26 ms p95).</p>
       <p>Automated headless Google Chrome runs over the DevTools Protocol visited 11 route views (6 asset twins plus Predictions, Work Orders, Reliability, Lifecycle, and Gateway; initial load at Overview), opened the Vibration Spectrum tab, toggled CWRU Real Data replay, and checked the Simulator &amp; Curves tab. JS heap started at 133.8 MB on initial load and stayed bounded between 157.6 MB and 224.0 MB across the 11 route views (200.5 MB final) while cycling through all six 3D assets, including the 39.1 MB robot GLB, confirming that viewer owned GPU resources disposed cleanly on unmount. All functional API tests (initialization, telemetry, normal and alarm states, FFT, RUL shifts, work orders, and SQLite logs) passed.</p>
 
       <div class="tbl-wrap" style="margin-top:8pt;">

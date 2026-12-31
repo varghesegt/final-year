@@ -406,7 +406,7 @@ function buildFig5() {
   const maxMs = Math.ceil(Math.max(...rows.map((r) => r.p95Ms)) * 1.15);
 
   let body = `<rect width="${W}" height="${H}" fill="#ffffff"/>`;
-  body += `<text x="${W / 2}" y="20" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">Express 5 + SQLite API Latency (15 warmed runs/endpoint, Node.js ${sysBench.nodeVersion})</text>`;
+  body += `<text x="${W / 2}" y="20" font-family="Arial,sans-serif" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">Express 5 + SQLite API Latency (n = 15 GET / n = 10 POST warmed runs, Node.js ${sysBench.nodeVersion})</text>`;
   body += `<rect x="${ox}" y="${oy}" width="${pw}" height="${ph}" fill="#fafafa" stroke="#cbd5e1"/>`;
 
   for (let ms = 0; ms <= maxMs; ms += 2) {
@@ -432,8 +432,8 @@ function buildFig5() {
   body += `<text x="${ox + pw - 139}" y="${oy + 24}" font-family="Arial,sans-serif" font-size="8.8" fill="#0f172a">p50 median latency</text>`;
   body += `<rect x="${ox + pw - 156}" y="${oy + 31}" width="12" height="8" fill="#93c5fd"/>`;
   body += `<text x="${ox + pw - 139}" y="${oy + 38}" font-family="Arial,sans-serif" font-size="8.8" fill="#0f172a">p95 tail latency</text>`;
-  body += `<text x="${ox + pw / 2}" y="${oy + ph + 32}" font-family="Arial,sans-serif" font-size="9.5" fill="#334155" text-anchor="middle">Response Time (ms) — Localhost Loopback</text>`;
-  body += `<text x="${W / 2}" y="${H - 8}" font-family="Arial,sans-serif" font-size="8.8" fill="#64748b" text-anchor="middle">Endpoints running real 4096-pt FFT + Hilbert envelope and N=1,000 Monte Carlo complete in under 7 ms median.</text>`;
+  body += `<text x="${ox + pw / 2}" y="${oy + ph + 32}" font-family="Arial,sans-serif" font-size="9.5" fill="#334155" text-anchor="middle">Response Time (ms), Localhost Loopback</text>`;
+  body += `<text x="${W / 2}" y="${H - 8}" font-family="Arial,sans-serif" font-size="8.8" fill="#64748b" text-anchor="middle">Endpoints running real 4096 pt FFT + Hilbert envelope and N = 1,000 Monte Carlo complete in under 7 ms median.</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${body}</svg>`;
 }
 

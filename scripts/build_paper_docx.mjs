@@ -718,7 +718,7 @@ const doc = new Document({
         { t: 'industrialDatasets.js', mono: true },
         { t: ') uses 2.3, 4.5, and 7.1 mm/s; the 2 hp CWRU rig uses ' },
         { t: 'class1-small', mono: true },
-        { t: ' (0.71, 1.8, and 4.5 mm/s).' },
+        { t: ' (0.71, 1.8, and 4.5 mm/s). ISO 10816-3:2009 formally covers machines above 15 kW; P-101 (11 kW) applies the Group 2 flexible limits configured in its dataset profile.' },
       ], { firstLine: 0 }),
       h2('B. Archard Wear, ISO 281 Life, and Arrhenius Aging'),
       pRuns([
@@ -872,7 +872,7 @@ const doc = new Document({
         { t: 'Combining 0.007, 0.014, and 0.021 in defects removes trivial amplitude separation. At 0 HP, mild outer race record 130 reads 0.6695 g RMS while medium outer race record 197 drops to 0.1007 g, below ball fault 185 (0.1527 g) and inner race 169 (0.1978 g). RMS alone collapses to 71.20% accuracy. Adding real FFT bands and Hilbert envelope defect ratios raises unseen load logistic regression accuracy by 13.53 percentage points (83.42% to 96.95%) and cuts fold SD from 6.86% to 2.09%, while random forest hits 99.56% (5 errors in 1,146 windows). Node.js matched Python ' },
         { t: 'scipy', mono: true }, { t: ' and ' }, { t: 'sklearn', mono: true },
         { t: ' within 5 × 10' }, { t: '−5', sup: true },
-        { t: ' g RMS and 0.0046 kurtosis across all 22 bundled segments (21/22 matches, 2.89 ms mean).' },
+        { t: ' g RMS and 0.0046 kurtosis across all 22 bundled segments and correctly classified 21 of 22 (95.45%, with CWRU-185-B014-0HP mislabeled as Outer Race at 85.6% confidence) in 2.89 ms mean total time.' },
       ], { firstLine: INDENT_1EM }),
     ]),
 
@@ -925,14 +925,14 @@ const doc = new Document({
         { t: 'N', i: true },
         { t: ' = 1,000 Monte Carlo RUL histograms (base RUL = 120 d).' },
       ]),
-      ...fullFig('fig5_api_latency.png', 632, 260, 'Fig. 5.', 'Measured median (p50) and 95th percentile (p95) response times for primary Express 5 + SQLite endpoints across 15 warmed loopback requests on Node.js v22.21.1.'),
+      ...fullFig('fig5_api_latency.png', 632, 260, 'Fig. 5.', 'Measured median (p50) and 95th percentile (p95) response times for primary Express 5 + SQLite endpoints across warmed loopback requests on Node.js v22.21.1 (n = 15 for GET routes; n = 10 for POST /api/what-if/P-101).'),
     ]),
 
     // 12. Two-column VI.E, Table IV, VII, VIII, Data
     twoColSection([
       h2('E. Software Performance and Browser Verification'),
       pRuns([
-        { t: 'Every primary API route completed in under 10 ms median across 15 warmed loopback runs (Fig. 5): ' },
+        { t: 'Every primary API route completed in under 10 ms median across warmed loopback runs (n = 15 GET; n = 10 POST, Fig. 5): ' },
         { t: '/api/analytics/fft/P-101', mono: true }, { t: ' averaged 6.23 ms median, ' },
         { t: '/api/cwru/analyze/:id', mono: true }, { t: ' 5.82 ms, and ' },
         { t: 'POST /api/what-if/P-101', mono: true },
