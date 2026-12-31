@@ -295,7 +295,7 @@ const doc = new Document({
         h1('III. System Architecture'),
         p('The platform uses four decoupled tiers aligned with ISO 23247-1 [2], shown in Fig. 1. Running all signal processing, machine-learning inference, and reliability math on the Node.js backend keeps browser frame budgets focused on rendering and guarantees identical numerical output across UI views and automated test scripts.'),
         h2('A. Tier 1 and Tier 2: Data Sources, API, and Persistence'),
-        p('Six virtual plant assets represent distinct mechanical and electrical domains: a centrifugal pump (P-101, KSB Etanorm, 11 kW, SKF 6308-2Z / NU 308), a vertical CNC mill (CNC-001), a dual-stage air compressor (COMP-201), a 6-axis robot arm (ROB-001), a belt transfer conveyor (CONV-401), and a 1000 kVA oil-immersed transformer (XFMR-302). Live telemetry for these assets is generated from operating profiles and ISA-18.2 alarm matrices, tagged in every API payload as physics-synthesized-waveform so simulated tags are never confused with physical sensor feeds.'),
+        p('Six virtual plant assets represent distinct mechanical and electrical domains: a centrifugal pump (P-101, KSB Etanorm, 11 kW, SKF 6308-2Z / NU 308), a vertical CNC mill (CNC-001), a dual-stage air compressor (COMP-201), a 6-axis robot arm (ROB-001), a belt transfer conveyor (CONV-401), and a 1000 kVA oil-immersed transformer (XFMR-302). Live telemetry for these assets is generated from operating profiles and ISA-18.2 alarm matrices, and the FFT endpoint (/api/analytics/fft/:id) explicitly tags its input as physics-synthesized-waveform so simulated tags are never confused with physical sensor feeds.'),
         p('Persistent data is stored in SQLite using write-ahead logging (WAL) mode with an indexed (machineId, date) table covering 91-day histories, spare-part stock levels, technician rosters, alerts, lifecycle costs, and digitally signed work orders tied to QR asset IDs (ISO 55001 [11]).'),
       ],
     },
@@ -343,7 +343,7 @@ const doc = new Document({
     {
       properties: twoColProps(),
       children: [
-        p('where CHann = (Σw)²/(N Σw²) restores true RMS energy. Severity zoning relies on one shared helper using inclusive lower bounds (≥). For Group 2 rigid machinery (15–300 kW), zones map to A (<1.4 mm/s), B [1.4, 2.8), C [2.8, 4.5), and D (≥4.5 mm/s).', { firstLine: 0 }),
+        p('where CHann = (Σw)²/(N Σw²) restores true RMS energy. Severity zoning relies on one shared helper using inclusive lower bounds (≥). For Group 2 rigid machinery (15–300 kW), zones map to A (<1.4 mm/s), B [1.4, 2.8), C [2.8, 4.5), and D (≥4.5 mm/s); Group 2 flexible (P-101) uses 2.3, 4.5, and 7.1 mm/s; the 2-hp CWRU rig uses class1-small (0.71, 1.8, and 4.5 mm/s).', { firstLine: 0 }),
         h2('B. Archard Wear, ISO 281 Life, and Arrhenius Aging'),
         p('Rotating-asset scenario projections combine Archard sliding wear [8] with ISO 281:2007 basic rating life [7], using hardness H = 7 GPa (52100 bearing steel), p = 3 for ball bearings, and p = 10/3 for roller bearings such as the pump NU 308:'),
         eq('V̇ = K · W · v / H', '2'),
@@ -424,7 +424,7 @@ const doc = new Document({
         h2('C. Error Structure and Load Generalization'),
         p('With RMS alone, 116 Inner Race windows are misassigned to Outer Race and 116 Outer Race windows to Ball. Under the live 16-feature logistic regression model, 338 of 349 Inner Race, 338 of 348 Ball, and 338 of 348 Outer Race windows classify correctly across unseen loads. Performance dips slightly at 3 HP (93.81% LogReg, 98.28% RF) as higher slip lowers speed toward 1725 r/min.'),
         h2('D. Weibull Reliability and Monte Carlo RUL'),
-        p('For pump P-101 (β = 2.35, η = 32,000 h), operating time of 28,450 h exceeds its B10 life of 12,282 h (53.2% cumulative failure probability, 46.8% reliability). From a 120-day baseline RUL, 1,000 seeded Monte Carlo trials give P10–P90 = 94–155 days (P50 = 119 days) at nominal duty versus 26–42 days (P50 = 32 days) at 1650 r/min, 115% load, 40 °C, and degraded lubrication.'),
+        p('For pump P-101 (β = 2.35, η = 32,000 h), operating time of 28,450 h exceeds its B10 life of 12,282 h (53.2% cumulative failure probability, 46.8% reliability). From a 120-day baseline RUL, 1,000 seeded Monte Carlo trials give P10–P90 = 96–154 days (P50 = 120 d, mean = 122.5 d, σ = 23.1 d) at nominal duty versus 25–42 days (P50 = 33 d, mean = 33.3 d, σ = 6.7 d) at 1650 r/min, 115% load, 40 °C, and degraded lubrication.'),
       ],
     },
     {
@@ -439,7 +439,7 @@ const doc = new Document({
       properties: twoColProps(),
       children: [
         h2('E. Software Performance and Browser Verification'),
-        p('Every primary API route completed in under 10 ms median across 15 warmed loopback runs (Fig. 5): /api/analytics/fft/P-101 averaged 6.23 ms median, /api/cwru/analyze/:id 5.82 ms, and POST /api/what-if/P-101 (1,000 Monte Carlo trials) 5.50 ms median (6.26 ms p95). Headless Chrome visited all 11 routes, tested CWRU replay and Monte Carlo tabs, kept JS heap bounded (133.8–201.6 MB), and logged zero console, page, or HTTP errors.'),
+        p('Every primary API route completed in under 10 ms median across 15 warmed loopback runs (Fig. 5): /api/analytics/fft/P-101 averaged 6.23 ms median, /api/cwru/analyze/:id 5.82 ms, and POST /api/what-if/P-101 (1,000 Monte Carlo trials) 5.50 ms median (6.26 ms p95). Headless Chrome visited all 11 routes, tested CWRU replay and Monte Carlo tabs, kept JS heap bounded (133.8 MB initial; 157.6–224.0 MB across routes, 200.5 MB final), and logged zero console, page, or HTTP errors.'),
         ...makeTable(
           'Table IV',
           'Build, Browser Verification, and Runtime Metrics',
@@ -450,7 +450,7 @@ const doc = new Document({
             ['Total dist/ (app + 4 GLB)', '67.81 MB (3.09+64.72)'],
             ['DOMContentLoaded / Load', '368 ms / 370 ms'],
             ['Cached switch to P-101', '66 ms'],
-            ['JS heap (peak / final)', '201.6 / 185.5 MB'],
+            ['JS heap (peak / final)', '224.0 / 200.5 MB'],
             ['CWRU & Monte Carlo UI', 'PASS / PASS'],
             ['Console / page / HTTP≥400', '0 / 0 / 0'],
             ['Node vs Python max diff', '5×10⁻⁵ g / 0.0046'],

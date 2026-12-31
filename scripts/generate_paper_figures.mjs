@@ -52,7 +52,7 @@ function buildFig1() {
       title: 'Edge Gateway & Persistence',
       boxes: [
         { x: 190, w: 245, h: 52, bg: '#ffffff', bd: '#1d4ed8', l1: 'MQTT / OPC-UA Tag Matrix', l2: 'QoS 1 packets · IEC 62541 NodeIDs' },
-        { x: 452, w: 245, h: 52, bg: '#ffffff', bd: '#1d4ed8', l1: 'Express 5 REST + SSE Broker', l2: 'Conditional broadcast · p50 1.9–9.3 ms' },
+        { x: 452, w: 245, h: 52, bg: '#ffffff', bd: '#1d4ed8', l1: 'Express 5 REST + SSE Broker', l2: 'Conditional broadcast · p50 1.8–9.3 ms' },
         { x: 714, w: 238, h: 52, bg: '#ffffff', bd: '#1d4ed8', l1: 'SQLite WAL Persistence', l2: '91-day history · Work orders · Logs' },
       ],
     },
@@ -332,17 +332,20 @@ function buildFig4() {
   body += `<text x="${ox + pw / 2}" y="${oy + ph + 34}" font-family="Arial,sans-serif" font-size="9.5" fill="#334155" text-anchor="middle">Operating Hours (h)</text>`;
   body += `<text transform="rotate(-90 18 ${oy + ph / 2})" x="18" y="${oy + ph / 2}" font-family="Arial,sans-serif" font-size="9.5" fill="#334155" text-anchor="middle">Probability (%)</text>`;
 
-  // Right: Monte Carlo N=1000 RUL Distribution (Nominal vs Overload/Heat, unclamped baseline=120 d)
-  function sampleMc(baseRul, rpm, amb, loadPct, lubeVal) {
-    const rng = createSeededRng((rpm * 31 + amb * 97 + loadPct * 13 + 103) >>> 0);
+  // Right: Monte Carlo N=1000 RUL Distribution (exact bit-for-bit match to server/engine/analyticsEngine.js computeWhatIf)
+  function sampleMc(baseRul, rpm, amb, loadPct, lubrication) {
+    const lubeFactor = lubrication === 'poor' ? 0.6 : lubrication === 'good' ? 1.0 : 1.35;
+    const seed = (rpm * 31 + Math.round(amb) * 97 + Math.round(loadPct) * 13 + (lubrication.charCodeAt(0) * 17)) >>> 0;
+    const rng = createSeededRng(seed);
     const out = [];
-    const kRef = lubeVal < 0.8 ? 8.5e-7 : 2.5e-7;
+    const kRef = lubrication === 'poor' ? 8.5e-7 : lubrication === 'good' ? 2.5e-7 : 1.2e-7;
     for (let i = 0; i < 1000; i++) {
-      const lr = Math.max(0.25, (loadPct * (1 + sampleNormal(rng) * 0.05)) / 100);
+      const loadNoise = Math.max(30, loadPct * (1 + sampleNormal(rng) * 0.05));
       const ambN = amb + sampleNormal(rng) * 2.0;
-      const lubeN = Math.max(0.35, lubeVal * (1 + sampleNormal(rng) * 0.08));
+      const lubeN = Math.max(0.35, lubeFactor * (1 + sampleNormal(rng) * 0.08));
       const wearN = Math.max(0.6, 1 + sampleNormal(rng) * 0.10);
-      const sr = rpm / 1450;
+      const lr = Math.max(0.25, loadNoise / 100);
+      const sr = Math.max(0.25, rpm / 1450);
       const archRatio = (kRef * wearN * lr * sr) / 2.5e-7;
       const isoAccel = (sr * Math.pow(lr, 10 / 3)) / lubeN;
       const therm = ambN > 35 ? 1 + (ambN - 35) * 0.015 : 1.0;
@@ -352,8 +355,8 @@ function buildFig4() {
     out.sort((a, b) => a - b);
     return out;
   }
-  const nom = sampleMc(120, 1450, 32, 100, 1.0);
-  const str = sampleMc(120, 1650, 40, 115, 0.6);
+  const nom = sampleMc(120, 1450, 32, 100, 'good');
+  const str = sampleMc(120, 1650, 40, 115, 'poor');
 
   const rx = 535, ry = 40, rw = 420, rh = 258;
   const maxDay = 200, bins = 28, bwDays = maxDay / bins;

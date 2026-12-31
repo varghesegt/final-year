@@ -320,7 +320,7 @@
     <div class="shared-affil">Department of Mechanical Engineering, K. Ramakrishnan College of Engineering (Autonomous), Samayapuram, Tiruchirappalli, Tamil Nadu, India</div>
   </header>
 
-  <div class="cols grow" style="font-size:8.85pt; line-height:1.19;">
+  <div class="cols grow" style="font-size:8.75pt; line-height:1.17;">
     <div class="col">
       <p class="abs"><span class="abs-lead">Abstract</span>—Industrial condition monitoring usually divides into offline CAD/FEA tools and flat 2D SCADA screens that provide little spatial context for bearing faults. This paper describes SmartFactory AI, a browser-based, four-tier digital twin organized around ISO 23247-1. A React 19 and Three.js client renders six plant assets alongside GLSL surface-heat shaders, 2D SCADA mimics, and SQLite-backed ISO 55001 work orders. An Express 5 server runs a radix-2 Cooley-Tukey FFT, Hilbert envelope demodulation, unified ISO 10816-3 zone rules, Archard/ISO 281 wear and bearing life scaling, IEEE C57.91 Arrhenius aging for transformers, and a seeded 1,000-trial Monte Carlo remaining useful life (RUL) estimator. Fleet telemetry is physics-synthesized and tagged as such; fault classification is tested separately on 40 real Drive-End recordings (1,146 windows) from the Case Western Reserve University (CWRU) Bearing Data Center spanning 0–3 HP loads and 0.007–0.021 in faults. Under 4-fold leave-one-load-out cross-validation, FFT and Hilbert envelope features increase logistic regression accuracy from 71.20% (RMS only) and 83.42% (time-domain only) to 96.95% (97.14% macro-F1), while random forest reaches 99.56% (99.64% macro-F1). Warmed API endpoints reply in 1.78–9.29 ms median, code splitting cuts the initial script to 2.98 kB (1.20 kB gzipped), and headless Chrome tests across all 11 routes report zero console, page, or HTTP errors.</p>
 
@@ -351,7 +351,7 @@
       <p>The platform uses four decoupled tiers aligned with ISO 23247-1 [2], shown in Fig. 1. Running all signal processing, machine-learning inference, and reliability math on the Node.js backend keeps browser frame budgets focused on rendering and guarantees identical numerical output across UI views and automated test scripts.</p>
 
       <h3>A. Tier 1 and Tier 2: Data Sources, API, and Persistence</h3>
-      <p>Six virtual plant assets represent distinct mechanical and electrical domains: a centrifugal pump (P-101, KSB Etanorm, 11 kW, SKF 6308-2Z / NU 308), a vertical CNC mill (CNC-001), a dual-stage air compressor (COMP-201), a 6-axis robot arm (ROB-001), a belt transfer conveyor (CONV-401), and a 1000 kVA oil-immersed transformer (XFMR-302). Live telemetry for these assets is generated from operating profiles and ISA-18.2 alarm matrices, tagged in every API payload as <span class="fn">physics-synthesized-waveform</span> so simulated tags are never confused with physical sensor feeds.</p>
+      <p>Six virtual plant assets represent distinct mechanical and electrical domains: a centrifugal pump (P-101, KSB Etanorm, 11 kW, SKF 6308-2Z / NU 308), a vertical CNC mill (CNC-001), a dual-stage air compressor (COMP-201), a 6-axis robot arm (ROB-001), a belt transfer conveyor (CONV-401), and a 1000 kVA oil-immersed transformer (XFMR-302). Live telemetry for these assets is generated from operating profiles and ISA-18.2 alarm matrices, and the FFT endpoint (<span class="fn">/api/analytics/fft/:id</span>) explicitly tags its input as <span class="fn">physics-synthesized-waveform</span> so simulated tags are never confused with physical sensor feeds.</p>
       <p>Persistent data is stored in SQLite using write-ahead logging (WAL) mode with an indexed <span class="fn">(machineId, date)</span> table covering 91-day histories, spare-part stock levels, technician rosters, alerts, lifecycle costs, and digitally signed work orders tied to QR asset IDs (ISO 55001 [11]).</p>
     </div>
   </div>
@@ -392,7 +392,7 @@
     </div>
   </div>
 
-  <div class="cols grow" style="font-size:8.85pt; line-height:1.19;">
+  <div class="cols grow" style="font-size:8.75pt; line-height:1.17;">
     <div class="col">
       <p>An Express 5 server handles REST queries alongside an SSE broker ticking every 1.2 s. Earlier profiling revealed continuous JSON serialization and OPC-UA tag assembly even with zero connected clients; gating broadcasts on active SSE listener count eliminated that idle load.</p>
 
@@ -438,7 +438,7 @@
 
   <div class="cols grow">
     <div class="col">
-      <p>Severity zoning relies on one shared helper using inclusive lower bounds (≥) across every view and alarm check. For Group 2 rigid machinery (15–300 kW), zones map to A (&lt;1.4 mm/s), B [1.4, 2.8), C [2.8, 4.5), and D (≥4.5 mm/s); Group 1 rigid and Group 2 flexible profiles use 2.3, 4.5, and 7.1 mm/s. Centralizing this function fixed an earlier inconsistency where the FFT display tested strict &gt; against hard-coded limits while alarm rules tested ≥ against machine-specific limits.</p>
+      <p>Severity zoning relies on one shared helper using inclusive lower bounds (≥) across every view and alarm check. For Group 2 rigid machinery (15–300 kW), zones map to A (&lt;1.4 mm/s), B [1.4, 2.8), C [2.8, 4.5), and D (≥4.5 mm/s); Group 1 rigid and Group 2 flexible profiles (including P-101, labeled Class II / Flexible Base in <span class="fn">industrialDatasets.js</span>) use 2.3, 4.5, and 7.1 mm/s, while the 2-hp CWRU rig uses <span class="fn">class1-small</span> (0.71, 1.8, and 4.5 mm/s). Centralizing this function fixed an earlier inconsistency where the FFT display tested strict &gt; against hard-coded limits while alarm rules tested ≥ against machine-specific limits.</p>
 
       <h3>B. Archard Wear, ISO 281 Life, and Arrhenius Aging</h3>
       <p>Rotating-asset scenario projections combine Archard sliding wear [8] with ISO 281:2007 basic rating life [7]. Given normal load <i>W</i> (N), sliding speed <i>v</i> (m/s), hardness <i>H</i> (7 GPa for 52100 bearing steel), and wear coefficient <i>K</i>, the volumetric wear rate is:</p>
@@ -606,7 +606,7 @@
 
     <div class="col">
       <h3 style="margin-top:0;">D. Weibull Reliability and Monte Carlo RUL</h3>
-      <p>Fig. 4 illustrates reliability outputs for pump P-101 (β = 2.35, η = 32,000 h). At 28,450 accumulated hours, past its <i>B</i><sub>10</sub> life of 12,282 h, cumulative failure probability reaches 53.2% (reliability 46.8%). Starting from a 120-day nominal baseline RUL, 1,000 seeded Monte Carlo trials produce P10–P90 = 94–155 days (P50 = 119 days) at nominal duty (1450 r/min, 100% load, 32 °C, standard lubrication). Raising speed to 1650 r/min, load to 115%, ambient heat to 40 °C, and switching to degraded lubrication lowers the distribution to P10–P90 = 26–42 days (P50 = 32 days). Reporting P10 alongside P50 gives maintenance planners a conservative shutdown window rather than a point guess.</p>
+      <p>Fig. 4 illustrates reliability outputs for pump P-101 (β = 2.35, η = 32,000 h). At 28,450 accumulated hours, past its <i>B</i><sub>10</sub> life of 12,282 h, cumulative failure probability reaches 53.2% (reliability 46.8%). Starting from a 120-day nominal baseline RUL, 1,000 seeded Monte Carlo trials produce P10–P90 = 96–154 days (P50 = 120 days, mean = 122.5 days, σ = 23.1 days) at nominal duty (1450 r/min, 100% load, 32 °C, standard lubrication). Raising speed to 1650 r/min, load to 115%, ambient heat to 40 °C, and switching to degraded lubrication lowers the distribution to P10–P90 = 25–42 days (P50 = 33 days, mean = 33.3 days, σ = 6.7 days). Reporting P10 alongside P50 gives maintenance planners a conservative shutdown window rather than a point guess.</p>
     </div>
   </div>
 
@@ -637,7 +637,7 @@
     <div class="col">
       <h3 style="margin-top:0;">E. Software Performance and Browser Verification</h3>
       <p>Every primary API route completed in under 10 ms median across 15 warmed loopback runs (Fig. 5). Compute-bound endpoints stayed responsive: <span class="fn">/api/analytics/fft/P-101</span> (2,048-pt FFT and envelope) averaged 6.23 ms median, <span class="fn">/api/cwru/analyze/:id</span> (4,096-pt FFT, Hilbert envelope, and classifier) 5.82 ms, and <span class="fn">POST /api/what-if/P-101</span> (1,000 Monte Carlo trials) 5.50 ms median (6.26 ms p95).</p>
-      <p>Automated headless Google Chrome runs over the DevTools Protocol visited all 11 routes, opened the Vibration Spectrum tab, toggled CWRU Real Data replay, and checked the Simulator &amp; Curves tab. JS heap stayed bounded between 133.8 MB and 201.6 MB while cycling through all six 3D assets, including the 39.1 MB robot GLB, confirming that viewer-owned GPU resources disposed cleanly on unmount. All functional API tests (initialization, telemetry, normal and alarm states, FFT, RUL shifts, work orders, and SQLite logs) passed.</p>
+      <p>Automated headless Google Chrome runs over the DevTools Protocol visited all 11 routes, opened the Vibration Spectrum tab, toggled CWRU Real Data replay, and checked the Simulator &amp; Curves tab. JS heap started at 133.8 MB on initial load and stayed bounded between 157.6 MB and 224.0 MB across all 11 routes (200.5 MB final) while cycling through all six 3D assets, including the 39.1 MB robot GLB, confirming that viewer-owned GPU resources disposed cleanly on unmount. All functional API tests (initialization, telemetry, normal and alarm states, FFT, RUL shifts, work orders, and SQLite logs) passed.</p>
 
       <div class="tbl-wrap" style="margin-top:8pt;">
         <div class="tbl-cap"><strong>Table IV</strong>Build, Browser Verification, and Runtime Metrics</div>
@@ -651,7 +651,7 @@
             <tr><td>Total dist/ size (app + 4 GLB models)</td><td class="num">67.81 MB (3.09 + 64.72)</td></tr>
             <tr><td>DOMContentLoaded / Load (headless Chrome)</td><td class="num">368 ms / 370 ms</td></tr>
             <tr><td>Cached switch back to P-101</td><td class="num">66 ms</td></tr>
-            <tr><td>JS heap across 11 routes (peak / final)</td><td class="num">201.6 MB / 185.5 MB</td></tr>
+            <tr><td>JS heap across 11 routes (peak / final)</td><td class="num">224.0 MB / 200.5 MB</td></tr>
             <tr><td>CWRU UI replay &amp; Monte Carlo UI tests</td><td class="num">PASS / PASS</td></tr>
             <tr><td>Console / page / HTTP ≥ 400 errors</td><td class="num">0 / 0 / 0</td></tr>
             <tr><td>Node.js vs. Python RMS / kurtosis max diff</td><td class="num">5×10<sup>−5</sup> g / 0.0046</td></tr>
