@@ -322,7 +322,7 @@
 
   <div class="cols grow" style="font-size:8.75pt; line-height:1.17;">
     <div class="col">
-      <p class="abs"><span class="abs-lead">Abstract</span>—Industrial condition monitoring usually divides into offline CAD/FEA tools and flat 2D SCADA screens that provide little spatial context for bearing faults. This paper describes SmartFactory AI, a browser-based, four-tier digital twin organized around ISO 23247-1. A React 19 and Three.js client renders six plant assets alongside GLSL surface-heat shaders, 2D SCADA mimics, and SQLite-backed ISO 55001 work orders. An Express 5 server runs a radix-2 Cooley-Tukey FFT, Hilbert envelope demodulation, unified ISO 10816-3 zone rules, Archard/ISO 281 wear and bearing life scaling, IEEE C57.91 Arrhenius aging for transformers, and a seeded 1,000-trial Monte Carlo remaining useful life (RUL) estimator. Fleet telemetry is physics-synthesized and tagged as such; fault classification is tested separately on 40 real Drive-End recordings (1,146 windows) from the Case Western Reserve University (CWRU) Bearing Data Center spanning 0–3 HP loads and 0.007–0.021 in faults. Under 4-fold leave-one-load-out cross-validation, FFT and Hilbert envelope features increase logistic regression accuracy from 71.20% (RMS only) and 83.42% (time-domain only) to 96.95% (97.14% macro-F1), while random forest reaches 99.56% (99.64% macro-F1). Warmed API endpoints reply in 1.78–9.29 ms median, code splitting cuts the initial script to 2.98 kB (1.20 kB gzipped), and headless Chrome tests across all 11 routes report zero console, page, or HTTP errors.</p>
+      <p class="abs"><span class="abs-lead">Abstract</span>—Industrial condition monitoring usually divides into offline CAD/FEA tools and flat 2D SCADA screens that provide little spatial context for bearing faults. This paper describes SmartFactory AI, a browser-based, four-tier digital twin organized around ISO 23247-1. A React 19 and Three.js client renders six plant assets alongside GLSL surface-heat shaders, 2D SCADA mimics, and SQLite-backed ISO 55001-aligned work orders. An Express 5 server runs a radix-2 Cooley-Tukey FFT, Hilbert envelope demodulation, unified ISO 10816-3 zone rules, Archard/ISO 281 wear and bearing life scaling, IEEE C57.91 Arrhenius aging for transformers, and a seeded 1,000-trial Monte Carlo remaining useful life (RUL) estimator. Fleet telemetry is physics-synthesized and tagged as such; fault classification is tested separately on 40 real Drive-End recordings (1,146 windows) from the Case Western Reserve University (CWRU) Bearing Data Center spanning 0–3 HP loads and 0.007–0.021 in faults. Under 4-fold leave-one-load-out cross-validation, FFT and Hilbert envelope features increase logistic regression accuracy from 71.20% (RMS only) and 83.42% (time-domain only) to 96.95% (97.14% macro-F1), while random forest reaches 99.56% (99.64% macro-F1). Warmed API endpoints reply in 1.78–9.29 ms median, code splitting cuts the initial script to 2.98 kB (1.20 kB gzipped), and headless Chrome tests across 11 route views report zero console, page, or HTTP errors.</p>
 
       <p class="abs"><span class="abs-lead">Index Terms</span>—Bearing fault diagnosis, CWRU dataset, digital twin, GLSL thermal shader, Hilbert envelope analysis, ISO 23247, Monte Carlo RUL, predictive maintenance, WebGL.</p>
 
@@ -332,7 +332,7 @@
       <p>Prototype digital twins frequently substitute decorative curves for physical calculation, displaying Gaussian envelopes labeled as FFT output or single empirical multipliers labeled as Monte Carlo forecasts. Such approximations do not hold up under review. Here, every signal-processing, wear, and reliability module executes an exact analytical or numerical routine, and vibration diagnostics are checked against physical accelerometer recordings from the Case Western Reserve University (CWRU) Bearing Data Center [13].</p>
       <p class="noindent">The specific outcomes documented here are:</p>
       <ul class="tight">
-        <li>A four-tier, ISO 23247-1 aligned web stack coupling Three.js WebGL 2.0 scenes, a shared GLTF cache with explicit GPU disposal, GLSL surface-heat shaders, 2D SCADA mimics, and SQLite-backed ISO 55001 work orders.</li>
+        <li>A four-tier, ISO 23247-1 aligned web stack coupling Three.js WebGL 2.0 scenes, a shared GLTF cache with explicit GPU disposal, GLSL surface-heat shaders, 2D SCADA mimics, and SQLite-backed ISO 55001-aligned work orders.</li>
       </ul>
     </div>
 
@@ -344,7 +344,7 @@
       </ul>
 
       <h2>II. Related Work and Standards Context</h2>
-      <p>Zonta et al. [3] surveyed predictive maintenance research under Industry 4.0 and noted that many published pipelines remain confined to offline Python or MATLAB notebooks, disconnected from shop-floor visualization and maintenance sign-off. Shao [12] reviewed manufacturing digital twin standards and highlighted how ISO 23247 [2] separates the observable manufacturing element, data collection, digital twin core, and user interface into swappable layers. That modular split maps naturally onto a REST and Server-Sent Events (SSE) web application paired with an asset management workflow conforming to ISO 55001 [11].</p>
+      <p>Zonta et al. [3] surveyed predictive maintenance research under Industry 4.0 and noted that many published pipelines remain confined to offline Python or MATLAB notebooks, disconnected from shop-floor visualization and maintenance sign-off. Shao [12] reviewed manufacturing digital twin standards and highlighted how ISO 23247 [2] separates the observable manufacturing element, data collection, digital twin core, and user interface into swappable layers. That modular split maps naturally onto a REST and Server-Sent Events (SSE) web application paired with an asset management workflow aligned with ISO 55001 [11].</p>
       <p>In bearing diagnostics, Randall and Antoni [4] showed why raw vibration RMS and low-frequency spectra frequently miss localized race spalling. Periodic impacts excite structural resonances in the kilohertz band, so bandpass filtering followed by Hilbert envelope demodulation is needed to expose defect repetition frequencies (BPFO, BPFI, BSF) and shaft-speed sidebands. Smith and Randall [5] later audited the CWRU repository and cataloged several recording quirks that skew careless benchmarks: normal baseline files 97–100 are natively sampled at 48 kHz while drive-end fault files use 12 kHz, and record 99 contains a leftover array from record 98. Table I summarizes how SmartFactory AI sits relative to common lab and plant tools.</p>
 
       <h2 style="margin-top:10pt;">III. System Architecture</h2>
@@ -352,7 +352,7 @@
 
       <h3>A. Tier 1 and Tier 2: Data Sources, API, and Persistence</h3>
       <p>Six virtual plant assets represent distinct mechanical and electrical domains: a centrifugal pump (P-101, KSB Etanorm, 11 kW, SKF 6308-2Z / NU 308), a vertical CNC mill (CNC-001), a dual-stage air compressor (COMP-201), a 6-axis robot arm (ROB-001), a belt transfer conveyor (CONV-401), and a 1000 kVA oil-immersed transformer (XFMR-302). Live telemetry for these assets is generated from operating profiles and ISA-18.2 alarm matrices, and the FFT endpoint (<span class="fn">/api/analytics/fft/:id</span>) explicitly tags its input as <span class="fn">physics-synthesized-waveform</span> so simulated tags are never confused with physical sensor feeds.</p>
-      <p>Persistent data is stored in SQLite using write-ahead logging (WAL) mode with an indexed <span class="fn">(machineId, date)</span> table covering 91-day histories, spare-part stock levels, technician rosters, alerts, lifecycle costs, and digitally signed work orders tied to QR asset IDs (ISO 55001 [11]).</p>
+      <p>Persistent data is stored in SQLite using write-ahead logging (WAL) mode with an indexed <span class="fn">(machineId, date)</span> table covering 91-day histories, spare-part stock levels, technician rosters, alerts, lifecycle costs, and digitally signed work orders tied to QR asset IDs (aligned with ISO 55001 [11]).</p>
     </div>
   </div>
   <div class="running-ftr">1</div>
@@ -385,7 +385,7 @@
           <tr><td>Desktop CAD / FEA (ANSYS, SolidWorks)</td><td class="ctr">No</td><td class="ctr">Yes (offline)</td><td class="ctr">No</td><td class="ctr">No</td><td class="ctr">Manual</td><td class="ctr">No</td><td class="ctr">No</td></tr>
           <tr><td>Conventional 2D SCADA / HMI</td><td class="ctr">Partial</td><td class="ctr">No</td><td class="ctr">Yes</td><td class="ctr">No</td><td class="ctr">PLC tags</td><td class="ctr">No</td><td class="ctr">External</td></tr>
           <tr><td>Offline ML Notebooks (Python/MATLAB)</td><td class="ctr">No</td><td class="ctr">No</td><td class="ctr">No</td><td class="ctr">No</td><td class="ctr">Yes</td><td class="ctr">Custom</td><td class="ctr">No</td></tr>
-          <tr><td>Typical WebGL Digital Twin Demos</td><td class="ctr">Yes</td><td class="ctr">Rare</td><td class="ctr">Rare</td><td class="ctr">Partial</td><td class="ctr">No (mocked)</td><td class="ctr">No / fixed</td><td class="ctr">Rare</td></tr>
+          <tr><td>Typical WebGL Digital Twin Demos</td><td class="ctr">Yes</td><td class="ctr">Rare</td><td class="ctr">Rare</td><td class="ctr">Partial</td><td class="ctr">Often mocked</td><td class="ctr">Often fixed</td><td class="ctr">Rare</td></tr>
           <tr class="hl"><td>SmartFactory AI (This Work)</td><td class="ctr">Yes</td><td class="ctr">Yes (GLSL)</td><td class="ctr">Yes (6 assets)</td><td class="ctr">Yes (4-tier)</td><td class="ctr">Yes (CWRU)</td><td class="ctr">Yes (MC N=1000)</td><td class="ctr">Yes (SQLite)</td></tr>
         </tbody>
       </table>
@@ -394,7 +394,7 @@
 
   <div class="cols grow" style="font-size:8.75pt; line-height:1.17;">
     <div class="col">
-      <p>An Express 5 server handles REST queries alongside an SSE broker ticking every 1.2 s. Earlier profiling revealed continuous JSON serialization and OPC-UA tag assembly even with zero connected clients; gating broadcasts on active SSE listener count eliminated that idle load.</p>
+      <p>An Express 5 server handles REST queries alongside an SSE broker ticking every 1.2 s. Earlier profiling revealed continuous JSON serialization and simulated OPC-UA tag assembly even with zero connected clients; gating broadcasts on active SSE listener count eliminated that idle load.</p>
 
       <h3>B. Tier 3: Analytical and Diagnostic Services</h3>
       <p>The backend exposes dedicated routes for time-synchronized telemetry (<span class="fn">/api/telemetry/:id</span>), real-time radix-2 FFT spectra (<span class="fn">/api/analytics/fft/:id</span>), Weibull and pump H-Q curves (<span class="fn">/api/analytics/curves/:id</span>), CWRU replay and live classification (<span class="fn">/api/cwru/analyze/:id</span>), custom waveform uploads (<span class="fn">/api/cwru/analyze-custom</span>), and Monte Carlo what-if projections (<span class="fn">/api/what-if/:id</span>). All responses return numeric diagnostics together with metadata naming the underlying model and data source.</p>
@@ -404,7 +404,7 @@
     </div>
 
     <div class="col">
-      <p>Surface thermal visualization uses custom GLSL vertex and fragment shaders computing distance-based Gaussian heat fields from probe coordinates, mapped onto a 7-stop FLIR Ironbow palette with 4 °C contour lines. Route-level <span class="fn">React.lazy</span> imports and Rollup manual vendor chunking split <span class="fn">three</span>, <span class="fn">recharts</span>, <span class="fn">framer-motion</span>, <span class="fn">lucide-react</span>, and <span class="fn">react</span> so the initial entry script drops from 1,863.46 kB to 2.98 kB (1.20 kB gzipped). A route error boundary catches rendering exceptions gracefully instead of blanking the shell.</p>
+      <p>Surface thermal visualization uses custom GLSL vertex and fragment shaders computing distance-based Gaussian heat fields from probe coordinates, mapped onto an 8-stop (7-segment) FLIR Ironbow palette with 4 °C contour lines. Route-level <span class="fn">React.lazy</span> imports and Rollup manual vendor chunking split <span class="fn">three</span>, <span class="fn">recharts</span>, <span class="fn">framer-motion</span>, <span class="fn">lucide-react</span>, and <span class="fn">react</span> so the initial entry script drops from 1,863.46 kB to 2.98 kB (1.20 kB gzipped). A route error boundary catches rendering exceptions gracefully instead of blanking the shell.</p>
 
       <h2 style="margin-top:8pt;">IV. Signal Processing and Physics Models</h2>
 
@@ -473,7 +473,7 @@
       <p>To express input uncertainty rather than reporting a single deterministic day count, each what-if call executes <i>N</i> = 1,000 trials via a seeded Mulberry32 generator and Box-Muller normal draws: load ±5%, ambient temperature ±2 °C, lubrication multiplier ±8%, and wear coefficient <i>K</i> ±10%. The endpoint reports mean, standard deviation, P10 (conservative planning limit), P50 (median), and P90 (optimistic limit). Seeding guarantees exact repeatability for identical inputs.</p>
 
       <h3>D. Runtime Bearing Classifier Inference</h3>
-      <p>Training runs offline in Python (<span class="fn">scikit-learn</span>), and the standardized multinomial logistic regression weights are exported to <span class="fn">cwru_model.json</span>. Node.js executes exact Float64 matrix-vector multiplication and softmax normalization in under 0.1 ms, avoiding external Python bridges at runtime while matching Python outputs directly.</p>
+      <p>Training runs offline in Python (<span class="fn">scikit-learn</span>), and the standardized multinomial logistic regression weights are exported to <span class="fn">cwru_model.json</span>. Node.js executes exact Float64 matrix-vector multiplication and softmax normalization (~0.002 ms over 10,000 calls), avoiding external Python bridges at runtime while matching Python outputs directly.</p>
     </div>
 
     <div class="col">
@@ -637,7 +637,7 @@
     <div class="col">
       <h3 style="margin-top:0;">E. Software Performance and Browser Verification</h3>
       <p>Every primary API route completed in under 10 ms median across 15 warmed loopback runs (Fig. 5). Compute-bound endpoints stayed responsive: <span class="fn">/api/analytics/fft/P-101</span> (2,048-pt FFT and envelope) averaged 6.23 ms median, <span class="fn">/api/cwru/analyze/:id</span> (4,096-pt FFT, Hilbert envelope, and classifier) 5.82 ms, and <span class="fn">POST /api/what-if/P-101</span> (1,000 Monte Carlo trials) 5.50 ms median (6.26 ms p95).</p>
-      <p>Automated headless Google Chrome runs over the DevTools Protocol visited all 11 routes, opened the Vibration Spectrum tab, toggled CWRU Real Data replay, and checked the Simulator &amp; Curves tab. JS heap started at 133.8 MB on initial load and stayed bounded between 157.6 MB and 224.0 MB across all 11 routes (200.5 MB final) while cycling through all six 3D assets, including the 39.1 MB robot GLB, confirming that viewer-owned GPU resources disposed cleanly on unmount. All functional API tests (initialization, telemetry, normal and alarm states, FFT, RUL shifts, work orders, and SQLite logs) passed.</p>
+      <p>Automated headless Google Chrome runs over the DevTools Protocol visited 11 route views (6 asset twins plus Predictions, Work Orders, Reliability, Lifecycle, and Gateway; initial load at Overview), opened the Vibration Spectrum tab, toggled CWRU Real Data replay, and checked the Simulator &amp; Curves tab. JS heap started at 133.8 MB on initial load and stayed bounded between 157.6 MB and 224.0 MB across the 11 route views (200.5 MB final) while cycling through all six 3D assets, including the 39.1 MB robot GLB, confirming that viewer-owned GPU resources disposed cleanly on unmount. All functional API tests (initialization, telemetry, normal and alarm states, FFT, RUL shifts, work orders, and SQLite logs) passed.</p>
 
       <div class="tbl-wrap" style="margin-top:8pt;">
         <div class="tbl-cap"><strong>Table IV</strong>Build, Browser Verification, and Runtime Metrics</div>
@@ -651,7 +651,7 @@
             <tr><td>Total dist/ size (app + 4 GLB models)</td><td class="num">67.81 MB (3.09 + 64.72)</td></tr>
             <tr><td>DOMContentLoaded / Load (headless Chrome)</td><td class="num">368 ms / 370 ms</td></tr>
             <tr><td>Cached switch back to P-101</td><td class="num">66 ms</td></tr>
-            <tr><td>JS heap across 11 routes (peak / final)</td><td class="num">224.0 MB / 200.5 MB</td></tr>
+            <tr><td>JS heap across 11 route views (peak / final)</td><td class="num">224.0 MB / 200.5 MB</td></tr>
             <tr><td>CWRU UI replay &amp; Monte Carlo UI tests</td><td class="num">PASS / PASS</td></tr>
             <tr><td>Console / page / HTTP ≥ 400 errors</td><td class="num">0 / 0 / 0</td></tr>
             <tr><td>Node.js vs. Python RMS / kurtosis max diff</td><td class="num">5×10<sup>−5</sup> g / 0.0046</td></tr>
@@ -666,14 +666,14 @@
       <h2 class="first">VII. Limitations and Future Work</h2>
       <p>Four boundaries apply to the present version:</p>
       <ul class="tight">
-        <li><b>No live plant hardware stream:</b> Fault diagnostics were tested on physical CWRU rig data, whereas the six plant fleet assets still use physics-synthesized telemetry. Hardware trials require ESP32 or PLC edge gateways feeding real accelerometers and RTDs over MQTT.</li>
+        <li><b>No live plant hardware or broker stream:</b> Fault diagnostics were tested on physical CWRU rig data, whereas the six plant fleet assets still use physics-synthesized telemetry and simulated MQTT/OPC-UA packet schemas rather than a live broker or PLC. Hardware trials require ESP32 or PLC edge gateways feeding real accelerometers and RTDs over MQTT.</li>
         <li><b>Single bearing family:</b> All 40 CWRU files come from one SKF 6205-2RS JEM bearing under controlled motor loads. Generalization to variable speeds, different bearing geometries, and run-to-failure sets (Paderborn, NASA IMS) remains untested.</li>
         <li><b>Simplified thermal and fluid views:</b> The GLSL shader maps Gaussian fields from probe coordinates rather than solving volumetric FEA, and 2D SCADA mimics omit Navier-Stokes CFD.</li>
         <li><b>Model transfer size:</b> ROB-001.glb accounts for 39.1 MB of the 64.72 MB model bundle. Draco or Meshopt compression will reduce first-visit load times on slower links.</li>
       </ul>
 
       <h2>VIII. Conclusion</h2>
-      <p>This paper presented SmartFactory AI, a browser-based four-tier digital twin structured around ISO 23247-1 that combines WebGL 3D visualization, GLSL surface-heat shaders, 2D SCADA mimics, ISO 55001 work-order records, and verified signal-processing code without desktop plugins. Analytical implementations of the radix-2 Cooley-Tukey FFT, Hilbert envelope demodulation, Archard/ISO 281 scaling, IEEE C57.91 Arrhenius aging, and seeded Monte Carlo sampling align documentation and software directly. On 40 CWRU recordings across three fault diameters (0.18, 0.36, and 0.53 mm) and four motor loads, adding FFT and envelope features raised unseen-load logistic regression accuracy from 71.20% (RMS only) and 83.42% (time-domain only) to 96.95%, while random forest achieved 99.56%. Backend endpoints stayed under 10 ms median, and automated Chrome verification passed all 11 routes with zero errors. Planned work covers live hardware-in-the-loop sensor streaming, Draco model compression, and evaluation on run-to-failure bearing datasets.</p>
+      <p>This paper presented SmartFactory AI, a browser-based four-tier digital twin structured around ISO 23247-1 that combines WebGL 3D visualization, GLSL surface-heat shaders, 2D SCADA mimics, ISO 55001 work-order records, and verified signal-processing code without desktop plugins. Analytical implementations of the radix-2 Cooley-Tukey FFT, Hilbert envelope demodulation, Archard/ISO 281 scaling, IEEE C57.91 Arrhenius aging, and seeded Monte Carlo sampling align documentation and software directly. On 40 CWRU recordings across three fault diameters (0.18, 0.36, and 0.53 mm) and four motor loads, adding FFT and envelope features raised unseen-load logistic regression accuracy from 71.20% (RMS only) and 83.42% (time-domain only) to 96.95%, while random forest achieved 99.56%. Backend endpoints stayed under 10 ms median, and automated Chrome verification passed all 11 route views with zero errors. Planned work covers live hardware-in-the-loop sensor streaming, Draco model compression, and evaluation on run-to-failure bearing datasets.</p>
 
       <h2>Data and Code Availability</h2>
       <p class="note-left">Source code, DSP routines (<span class="fn">server/engine/dspEngine.js</span>), CWRU preparation and LOLO-CV scripts (<span class="fn">scripts/prepare_and_validate_cwru.py</span>), benchmark runners, SHA-256 hashes, and JSON results are available at <span class="fn">https://github.com/varghesegt/final-year</span>. Raw CWRU <span class="fn">.mat</span> files are hosted by Case Western Reserve University [13].</p>

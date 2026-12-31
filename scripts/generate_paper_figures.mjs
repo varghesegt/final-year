@@ -51,7 +51,7 @@ function buildFig1() {
       y: 122, h: 78, fill: '#eff6ff', stroke: '#1d4ed8', tag: 'TIER 2',
       title: 'Edge Gateway & Persistence',
       boxes: [
-        { x: 190, w: 245, h: 52, bg: '#ffffff', bd: '#1d4ed8', l1: 'MQTT / OPC-UA Tag Matrix', l2: 'QoS 1 packets · IEC 62541 NodeIDs' },
+        { x: 190, w: 245, h: 52, bg: '#ffffff', bd: '#1d4ed8', l1: 'Simulated MQTT / OPC-UA', l2: 'QoS 1 schema · IEC 62541 NodeIDs' },
         { x: 452, w: 245, h: 52, bg: '#ffffff', bd: '#1d4ed8', l1: 'Express 5 REST + SSE Broker', l2: 'Conditional broadcast · p50 1.8–9.3 ms' },
         { x: 714, w: 238, h: 52, bg: '#ffffff', bd: '#1d4ed8', l1: 'SQLite WAL Persistence', l2: '91-day history · Work orders · Logs' },
       ],
