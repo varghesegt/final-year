@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>SmartFactory AI: A Browser-Based Digital Twin and Bearing Diagnostics Platform Aligned with ISO 23247</title>
+<title>SmartFactory AI: A Browser Based Digital Twin and Bearing Diagnostics Platform Aligned with ISO 23247</title>
 <style>
   @page {
     size: letter;
@@ -290,7 +290,7 @@
 <!-- ==================== PAGE 1 ==================== -->
 <section class="sheet">
   <header class="paper-header">
-    <h1 class="paper-title">SmartFactory AI: A Browser-Based Digital Twin and Bearing Diagnostics Platform Aligned with ISO 23247</h1>
+    <h1 class="paper-title">SmartFactory AI: A Browser Based Digital Twin and Bearing Diagnostics Platform Aligned with ISO 23247</h1>
     <div class="authors">
       <div class="author-row">
         <div class="author-block">
@@ -322,37 +322,37 @@
 
   <div class="cols grow" style="font-size:8.75pt; line-height:1.17;">
     <div class="col">
-      <p class="abs"><span class="abs-lead">Abstract</span>—Industrial condition monitoring usually divides into offline CAD/FEA tools and flat 2D SCADA screens that provide little spatial context for bearing faults. This paper describes SmartFactory AI, a browser-based, four-tier digital twin organized around ISO 23247-1. A React 19 and Three.js client renders six plant assets alongside GLSL surface-heat shaders, 2D SCADA mimics, and SQLite-backed ISO 55001-aligned work orders. An Express 5 server runs a radix-2 Cooley-Tukey FFT, Hilbert envelope demodulation, unified ISO 10816-3 zone rules, Archard/ISO 281 wear and bearing life scaling, IEEE C57.91 Arrhenius aging for transformers, and a seeded 1,000-trial Monte Carlo remaining useful life (RUL) estimator. Fleet telemetry is physics-synthesized and tagged as such; fault classification is tested separately on 40 real Drive-End recordings (1,146 windows) from the Case Western Reserve University (CWRU) Bearing Data Center spanning 0–3 HP loads and 0.007–0.021 in faults. Under 4-fold leave-one-load-out cross-validation, FFT and Hilbert envelope features increase logistic regression accuracy from 71.20% (RMS only) and 83.42% (time-domain only) to 96.95% (97.14% macro-F1), while random forest reaches 99.56% (99.64% macro-F1). Warmed API endpoints reply in 1.78–9.29 ms median, code splitting cuts the initial script to 2.98 kB (1.20 kB gzipped), and headless Chrome tests across 11 route views report zero console, page, or HTTP errors.</p>
+      <p class="abs"><span class="abs-lead">Abstract:</span> Industrial condition monitoring usually divides into offline CAD/FEA tools and flat 2D SCADA screens that provide little spatial context for bearing faults. This paper describes SmartFactory AI, a web based, four tier digital twin organized around ISO 23247-1. A React 19 and Three.js client renders six plant assets alongside GLSL surface heat shaders, 2D SCADA mimics, and SQLite backed ISO 55001 aligned work orders. An Express 5 server runs a radix 2 Cooley-Tukey FFT, Hilbert envelope demodulation, unified ISO 10816-3 zone rules, Archard/ISO 281 wear and bearing life scaling, IEEE C57.91 Arrhenius aging for transformers, and a seeded 1,000 trial Monte Carlo remaining useful life (RUL) estimator. Fleet telemetry is physics synthesized and tagged as such on the FFT route; fault classification is tested separately on 40 real Drive End recordings (1,146 windows) from the Case Western Reserve University (CWRU) Bearing Data Center spanning 0 to 3 HP loads and 0.007 to 0.021 in faults. Under 4 fold leave one load out cross validation, FFT and Hilbert envelope features increase logistic regression accuracy from 71.20% (RMS only) and 83.42% (time domain only) to 96.95% (97.14% macro F1), while random forest reaches 99.56% (99.64% macro F1). Warmed API endpoints reply in 1.78 to 9.29 ms median, code splitting cuts the initial script to 2.98 kB (1.20 kB gzipped), and headless Chrome tests across 11 route views report zero console, page, or HTTP errors.</p>
 
-      <p class="abs"><span class="abs-lead">Index Terms</span>—Bearing fault diagnosis, CWRU dataset, digital twin, GLSL thermal shader, Hilbert envelope analysis, ISO 23247, Monte Carlo RUL, predictive maintenance, WebGL.</p>
+      <p class="abs"><span class="abs-lead">Keywords:</span> Bearing fault diagnosis, CWRU dataset, digital twin, GLSL thermal shader, Hilbert envelope analysis, ISO 23247, Monte Carlo RUL, predictive maintenance, WebGL.</p>
 
       <h2 class="first">I. Introduction</h2>
-      <p>On a manufacturing floor, sensor logs, vibration plots, spare-parts inventories, and machine drawings are typically maintained in separate programs. When a bearing temperature alert triggers, a technician often checks one screen for the trend, a spreadsheet for prior repairs, and a PDF drawing to locate the bearing housing. That split slows root-cause checks and obscures where heat or mechanical distress is building on the machine.</p>
-      <p>Digital twin architectures, introduced in manufacturing by Grieves and Vickers [1] and codified as a four-domain reference model in ISO 23247-1 [2], connect asset geometry with live operating states and maintenance records. Commercial suites address parts of this workflow, but they generally require paid desktop clients, proprietary historians, or workstation GPUs. Mid-sized factories and university laboratories need software that loads in a standard browser while keeping its engineering calculations transparent and verifiable.</p>
-      <p>Prototype digital twins frequently substitute decorative curves for physical calculation, displaying Gaussian envelopes labeled as FFT output or single empirical multipliers labeled as Monte Carlo forecasts. Such approximations do not hold up under review. Here, every signal-processing, wear, and reliability module executes an exact analytical or numerical routine, and vibration diagnostics are checked against physical accelerometer recordings from the Case Western Reserve University (CWRU) Bearing Data Center [13].</p>
+      <p>On a manufacturing floor, sensor logs, vibration plots, spare parts inventories, and machine drawings are typically maintained in separate programs. When a bearing temperature alert triggers, a technician often checks one screen for the trend, a spreadsheet for prior repairs, and a PDF drawing to locate the bearing housing. That split slows root cause checks and obscures where heat or mechanical distress is building on the machine.</p>
+      <p>Digital twin architectures, introduced in manufacturing by Grieves and Vickers [1] and codified as a four domain reference model in ISO 23247-1 [2], connect asset geometry with live operating states and maintenance records. Commercial suites address parts of this workflow, but they generally require paid desktop clients, proprietary historians, or workstation GPUs. Mid sized factories and university laboratories need software that loads in a standard browser while keeping its engineering calculations transparent and verifiable.</p>
+      <p>Prototype digital twins frequently substitute decorative curves for physical calculation, displaying Gaussian envelopes labeled as FFT output or single empirical multipliers labeled as Monte Carlo forecasts. Such approximations do not hold up under review. Here, every signal processing, wear, and reliability module executes an exact analytical or numerical routine, and vibration diagnostics are checked against physical accelerometer recordings from the Case Western Reserve University (CWRU) Bearing Data Center [3].</p>
       <p class="noindent">The specific outcomes documented here are:</p>
       <ul class="tight">
-        <li>A four-tier, ISO 23247-1 aligned web stack coupling Three.js WebGL 2.0 scenes, a shared GLTF cache with explicit GPU disposal, GLSL surface-heat shaders, 2D SCADA mimics, and SQLite-backed ISO 55001-aligned work orders.</li>
+        <li>A four tier, ISO 23247-1 aligned web stack coupling Three.js WebGL 2.0 scenes, a shared GLTF cache with explicit GPU disposal, GLSL surface heat shaders, 2D SCADA mimics, and SQLite backed ISO 55001 aligned work orders.</li>
       </ul>
     </div>
 
     <div class="col">
       <ul class="tight" style="margin-top:0;">
-        <li>A dependency-free Float64 DSP module implementing an iterative radix-2 Cooley-Tukey FFT (Parseval relative error 3.93 × 10<sup>−15</sup>), Hilbert envelope demodulation, velocity RMS integration, and consistent ISO 10816-3 boundary checks.</li>
-        <li>A leakage-free 4-fold leave-one-load-out cross-validation (LOLO-CV) study on 40 CWRU recordings across 0.007, 0.014, and 0.021 in defects and 0–3 HP loads, with verified Node.js runtime parity against Python <span class="fn">scipy</span>/<span class="fn">sklearn</span>.</li>
-        <li>Physics-based life projections using Archard sliding wear, ISO 281 bearing life scaling, IEEE C57.91 transformer Arrhenius aging, two-parameter Weibull analysis, and seeded 1,000-trial Monte Carlo RUL bounds.</li>
+        <li>A dependency free Float64 DSP module implementing an iterative radix 2 Cooley-Tukey FFT (Parseval relative error 3.93 × 10<sup>−15</sup>), Hilbert envelope demodulation, velocity RMS integration, and consistent ISO 10816-3 boundary checks.</li>
+        <li>A leakage free 4 fold leave one load out cross validation (LOLO CV) study on 40 CWRU recordings across 0.007, 0.014, and 0.021 in defects and 0 to 3 HP loads, with verified Node.js runtime parity against Python <span class="fn">scipy</span>/<span class="fn">sklearn</span>.</li>
+        <li>Physics based life projections using Archard sliding wear, ISO 281 bearing life scaling, IEEE C57.91 transformer Arrhenius aging, two parameter Weibull analysis, and seeded 1,000 trial Monte Carlo RUL bounds.</li>
       </ul>
 
       <h2>II. Related Work and Standards Context</h2>
-      <p>Zonta et al. [3] surveyed predictive maintenance research under Industry 4.0 and noted that many published pipelines remain confined to offline Python or MATLAB notebooks, disconnected from shop-floor visualization and maintenance sign-off. Shao [12] reviewed manufacturing digital twin standards and highlighted how ISO 23247 [2] separates the observable manufacturing element, data collection, digital twin core, and user interface into swappable layers. That modular split maps naturally onto a REST and Server-Sent Events (SSE) web application paired with an asset management workflow aligned with ISO 55001 [11].</p>
-      <p>In bearing diagnostics, Randall and Antoni [4] showed why raw vibration RMS and low-frequency spectra frequently miss localized race spalling. Periodic impacts excite structural resonances in the kilohertz band, so bandpass filtering followed by Hilbert envelope demodulation is needed to expose defect repetition frequencies (BPFO, BPFI, BSF) and shaft-speed sidebands. Smith and Randall [5] later audited the CWRU repository and cataloged several recording quirks that skew careless benchmarks: normal baseline files 97–100 are natively sampled at 48 kHz while drive-end fault files use 12 kHz, and record 99 contains a leftover array from record 98. Table I summarizes how SmartFactory AI sits relative to common lab and plant tools.</p>
+      <p>Zonta et al. [4] surveyed predictive maintenance research under Industry 4.0 and noted that many published pipelines remain confined to offline Python or MATLAB notebooks, disconnected from shop floor visualization and maintenance sign off. Shao [5] reviewed manufacturing digital twin standards and highlighted how ISO 23247 [2] separates the observable manufacturing element, data collection, digital twin core, and user interface into swappable layers. That modular split maps naturally onto a REST and Server Sent Events (SSE) web application paired with an asset management workflow aligned with ISO 55001 [6].</p>
+      <p>In bearing diagnostics, Randall and Antoni [7] showed why raw vibration RMS and low frequency spectra frequently miss localized race spalling. Periodic impacts excite structural resonances in the kilohertz band, so bandpass filtering followed by Hilbert envelope demodulation is needed to expose defect repetition frequencies (BPFO, BPFI, BSF) and shaft speed sidebands. Smith and Randall [8] later audited the CWRU repository and cataloged several recording quirks that skew careless benchmarks: normal baseline files 97 to 100 are natively sampled at 48 kHz while drive end fault files use 12 kHz, and record 99 contains a leftover array from record 98. Table I summarizes how SmartFactory AI sits relative to common lab and plant tools.</p>
 
       <h2 style="margin-top:10pt;">III. System Architecture</h2>
-      <p>The platform uses four decoupled tiers aligned with ISO 23247-1 [2], shown in Fig. 1. Running all signal processing, machine-learning inference, and reliability math on the Node.js backend keeps browser frame budgets focused on rendering and guarantees identical numerical output across UI views and automated test scripts.</p>
+      <p>The platform uses four decoupled tiers aligned with ISO 23247-1 [2], shown in Fig. 1. Running all signal processing, machine learning inference, and reliability math on the Node.js backend keeps browser frame budgets focused on rendering and guarantees identical numerical output across UI views and automated test scripts.</p>
 
       <h3>A. Tier 1 and Tier 2: Data Sources, API, and Persistence</h3>
-      <p>Six virtual plant assets represent distinct mechanical and electrical domains: a centrifugal pump (P-101, KSB Etanorm, 11 kW, SKF 6308-2Z / NU 308), a vertical CNC mill (CNC-001), a dual-stage air compressor (COMP-201), a 6-axis robot arm (ROB-001), a belt transfer conveyor (CONV-401), and a 1000 kVA oil-immersed transformer (XFMR-302). Live telemetry for these assets is generated from operating profiles and ISA-18.2 alarm matrices, and the FFT endpoint (<span class="fn">/api/analytics/fft/:id</span>) explicitly tags its input as <span class="fn">physics-synthesized-waveform</span> so simulated tags are never confused with physical sensor feeds.</p>
-      <p>Persistent data is stored in SQLite using write-ahead logging (WAL) mode with an indexed <span class="fn">(machineId, date)</span> table covering 91-day histories, spare-part stock levels, technician rosters, alerts, lifecycle costs, and digitally signed work orders tied to QR asset IDs (aligned with ISO 55001 [11]).</p>
+      <p>Six virtual plant assets represent distinct mechanical and electrical domains: a centrifugal pump (P-101, KSB Etanorm, 11 kW, SKF 6308-2Z / NU 308), a vertical CNC mill (CNC-001), a dual stage air compressor (COMP-201), a 6 axis robot arm (ROB-001), a belt transfer conveyor (CONV-401), and a 1000 kVA oil immersed transformer (XFMR-302). Live telemetry for these assets is generated from operating profiles and ISA-18.2 alarm matrices, and the FFT endpoint (<span class="fn">/api/analytics/fft/:id</span>) explicitly tags its input as <span class="fn">physics-synthesized-waveform</span> so simulated tags are never confused with physical sensor feeds.</p>
+      <p>Persistent data is stored in SQLite using write ahead logging (WAL) mode with an indexed <span class="fn">(machineId, date)</span> table covering 91 day histories, spare part stock levels, technician rosters, alerts, lifecycle costs, and digitally signed work orders tied to QR asset IDs (aligned with ISO 55001 [6]).</p>
     </div>
   </div>
   <div class="running-ftr">1</div>
@@ -361,24 +361,24 @@
 <!-- ==================== PAGE 2 ==================== -->
 <section class="sheet">
   <div class="running-hdr">
-    <span class="rh-left">SmartFactory AI: Browser-Based Digital Twin and Bearing Diagnostics</span>
+    <span class="rh-left">SmartFactory AI: Browser Based Digital Twin and Bearing Diagnostics</span>
     <span class="rh-right">Varghese G T et al.</span>
   </div>
 
   <div class="band top">
     <div class="tbl-wrap" style="margin:0;">
-      <div class="tbl-cap"><strong>Table I</strong>Comparison of SmartFactory AI Against Common Condition-Monitoring Tool Categories</div>
+      <div class="tbl-cap"><strong>Table I</strong>Comparison of SmartFactory AI Against Common Condition Monitoring Tool Categories</div>
       <table>
         <thead>
           <tr>
             <th style="width:24%">Platform / Category</th>
-            <th class="ctr">Zero-Plugin Web 3D</th>
+            <th class="ctr">Zero Plugin Web 3D</th>
             <th class="ctr">3D Thermal Field</th>
             <th class="ctr">2D SCADA / Mimics</th>
             <th class="ctr">ISO 23247 Layout</th>
             <th class="ctr">Real Dataset Replay</th>
             <th class="ctr">Physics RUL + Bounds</th>
-            <th class="ctr">CMMS Sign-Off</th>
+            <th class="ctr">CMMS Sign Off</th>
           </tr>
         </thead>
         <tbody>
@@ -386,7 +386,7 @@
           <tr><td>Conventional 2D SCADA / HMI</td><td class="ctr">Partial</td><td class="ctr">No</td><td class="ctr">Yes</td><td class="ctr">No</td><td class="ctr">PLC tags</td><td class="ctr">No</td><td class="ctr">External</td></tr>
           <tr><td>Offline ML Notebooks (Python/MATLAB)</td><td class="ctr">No</td><td class="ctr">No</td><td class="ctr">No</td><td class="ctr">No</td><td class="ctr">Yes</td><td class="ctr">Custom</td><td class="ctr">No</td></tr>
           <tr><td>Typical WebGL Digital Twin Demos</td><td class="ctr">Yes</td><td class="ctr">Rare</td><td class="ctr">Rare</td><td class="ctr">Partial</td><td class="ctr">Often mocked</td><td class="ctr">Often fixed</td><td class="ctr">Rare</td></tr>
-          <tr class="hl"><td>SmartFactory AI (This Work)</td><td class="ctr">Yes</td><td class="ctr">Yes (GLSL)</td><td class="ctr">Yes (6 assets)</td><td class="ctr">Yes (4-tier)</td><td class="ctr">Yes (CWRU)</td><td class="ctr">Yes (MC N=1000)</td><td class="ctr">Yes (SQLite)</td></tr>
+          <tr class="hl"><td>SmartFactory AI (This Work)</td><td class="ctr">Yes</td><td class="ctr">Yes (GLSL)</td><td class="ctr">Yes (6 assets)</td><td class="ctr">Yes (4 tier)</td><td class="ctr">Yes (CWRU)</td><td class="ctr">Yes (MC N=1000)</td><td class="ctr">Yes (SQLite)</td></tr>
         </tbody>
       </table>
     </div>
@@ -397,21 +397,21 @@
       <p>An Express 5 server handles REST queries alongside an SSE broker ticking every 1.2 s. Earlier profiling revealed continuous JSON serialization and simulated OPC-UA tag assembly even with zero connected clients; gating broadcasts on active SSE listener count eliminated that idle load.</p>
 
       <h3>B. Tier 3: Analytical and Diagnostic Services</h3>
-      <p>The backend exposes dedicated routes for time-synchronized telemetry (<span class="fn">/api/telemetry/:id</span>), real-time radix-2 FFT spectra (<span class="fn">/api/analytics/fft/:id</span>), Weibull and pump H-Q curves (<span class="fn">/api/analytics/curves/:id</span>), CWRU replay and live classification (<span class="fn">/api/cwru/analyze/:id</span>), custom waveform uploads (<span class="fn">/api/cwru/analyze-custom</span>), and Monte Carlo what-if projections (<span class="fn">/api/what-if/:id</span>). All responses return numeric diagnostics together with metadata naming the underlying model and data source.</p>
+      <p>The backend exposes dedicated routes for time synchronized telemetry (<span class="fn">/api/telemetry/:id</span>), real time radix 2 FFT spectra (<span class="fn">/api/analytics/fft/:id</span>), Weibull and pump head flow curves (<span class="fn">/api/analytics/curves/:id</span>), CWRU replay and live classification (<span class="fn">/api/cwru/analyze/:id</span>), custom waveform uploads (<span class="fn">/api/cwru/analyze-custom</span>), and Monte Carlo what if projections (<span class="fn">/api/what-if/:id</span>). All responses return numeric diagnostics together with metadata naming the underlying model and data source.</p>
 
       <h3>C. Tier 4: WebGL Rendering, Thermal Shaders, and Caching</h3>
-      <p>Four machines load external GLTF binary models totaling 64.72 MB (ROB-001.glb: 39.1 MB, P-101.glb: 11.0 MB, COMP-201.glb: 9.2 MB, CNC-001.glb: 5.4 MB). CONV-401 and XFMR-302 use procedural Three.js assemblies. Uncached loading previously re-fetched models on every route change and left geometries allocated on unmount. A shared loader (<span class="fn">gltfCache.js</span>) now parses each GLB once, clones BufferGeometries per mount so in-place kinematic pivots never corrupt cached templates, keeps textures immutable, and disposes viewer-owned geometries, shader materials, and WebGL helpers during teardown.</p>
+      <p>Four machines load external GLTF binary models totaling 64.72 MB (ROB-001.glb: 39.1 MB, P-101.glb: 11.0 MB, COMP-201.glb: 9.2 MB, CNC-001.glb: 5.4 MB). CONV-401 and XFMR-302 use procedural Three.js assemblies. Uncached loading previously refetched models on every route change and left geometries allocated on unmount. A shared loader (<span class="fn">gltfCache.js</span>) now parses each GLB once, clones BufferGeometries per mount so in place kinematic pivots never corrupt cached templates, keeps textures immutable, and disposes viewer owned geometries, shader materials, and WebGL helpers during teardown.</p>
     </div>
 
     <div class="col">
-      <p>Surface thermal visualization uses custom GLSL vertex and fragment shaders computing distance-based Gaussian heat fields from probe coordinates, mapped onto an 8-stop (7-segment) FLIR Ironbow palette with 4 °C contour lines. Route-level <span class="fn">React.lazy</span> imports and Rollup manual vendor chunking split <span class="fn">three</span>, <span class="fn">recharts</span>, <span class="fn">framer-motion</span>, <span class="fn">lucide-react</span>, and <span class="fn">react</span> so the initial entry script drops from 1,863.46 kB to 2.98 kB (1.20 kB gzipped). A route error boundary catches rendering exceptions gracefully instead of blanking the shell.</p>
+      <p>Surface thermal visualization uses custom GLSL vertex and fragment shaders computing distance based Gaussian heat fields from probe coordinates, mapped onto an 8 stop (7 segment) FLIR Ironbow palette with 4 °C contour lines. Route level <span class="fn">React.lazy</span> imports and Rollup manual vendor chunking split <span class="fn">three</span>, <span class="fn">recharts</span>, <span class="fn">framer-motion</span>, <span class="fn">lucide-react</span>, and <span class="fn">react</span> so the initial entry script drops from 1,863.46 kB to 2.98 kB (1.20 kB gzipped). A route error boundary catches rendering exceptions gracefully instead of blanking the shell.</p>
 
       <h2 style="margin-top:8pt;">IV. Signal Processing and Physics Models</h2>
 
       <h3>A. Cooley-Tukey FFT and Hilbert Envelope Analysis</h3>
-      <p>In <span class="fn">dspEngine.js</span>, real vibration arrays of length <i>N</i> = 2<sup><i>k</i></sup> have their DC mean subtracted, are multiplied by a periodic Hann window <i>w</i>[<i>n</i>] = 0.5(1 − cos(2π<i>n</i>/<i>N</i>)), and pass through an iterative in-place radix-2 decimation-in-time Cooley-Tukey FFT. Single-sided amplitudes apply coherent scaling (2/Σ<i>w</i> inside the band, 1/Σ<i>w</i> at DC and Nyquist). Every transform also computes Parseval energy error directly against the windowed time-domain sum of squares.</p>
-      <p>Bearing defect demodulation follows Randall and Antoni [4]. The full complex spectrum of zero-mean acceleration <i>x</i>[<i>n</i>] is masked to the [2000, 5500] Hz structural resonance band, doubled on positive frequencies, and zeroed on negative frequencies. An inverse FFT produces the analytic signal <i>z</i>[<i>n</i>], whose envelope magnitude <i>e</i>[<i>n</i>] = |<i>z</i>[<i>n</i>]| undergoes DC removal, Hann windowing, and a second FFT to expose modulation rates.</p>
-      <p>To evaluate acceleration (g) against ISO 10816-3 velocity limits (mm/s) [6], integration runs across 10–1000 Hz:</p>
+      <p>In <span class="fn">dspEngine.js</span>, real vibration arrays of length <i>N</i> = 2<sup><i>k</i></sup> have their DC mean subtracted, are multiplied by a periodic Hann window <i>w</i>[<i>n</i>] = 0.5(1 − cos(2π<i>n</i>/<i>N</i>)), and pass through an iterative in place radix 2 decimation in time Cooley-Tukey FFT. Single sided amplitudes apply coherent scaling (2/Σ<i>w</i> inside the band, 1/Σ<i>w</i> at DC and Nyquist). Every transform also computes Parseval energy error directly against the windowed time domain sum of squares.</p>
+      <p>Bearing defect demodulation follows Randall and Antoni [7]. The full complex spectrum of zero mean acceleration <i>x</i>[<i>n</i>] is masked to the [2000, 5500] Hz structural resonance band, doubled on positive frequencies, and zeroed on negative frequencies. An inverse FFT produces the analytic signal <i>z</i>[<i>n</i>], whose envelope magnitude <i>e</i>[<i>n</i>] = |<i>z</i>[<i>n</i>]| undergoes DC removal, Hann windowing, and a second FFT to expose modulation rates.</p>
+      <p>To evaluate acceleration (g) against ISO 10816-3 velocity limits (mm/s) [9], integration runs across 10 to 1000 Hz:</p>
       <div class="eq">
         <div class="eq-body"><i>V</i><sub><span class="rm">rms</span></sub> = [ Σ<sub><i>k</i></sub> ½ · (9806.65 · <i>A<sub>g</sub></i>(<i>f<sub>k</sub></i>) / (2π<i>f<sub>k</sub></i>))<sup>2</sup> · <i>C</i><sub><span class="rm">Hann</span></sub> ]<sup>1/2</sup></div>
         <div class="eq-num">(1)</div>
@@ -422,8 +422,8 @@
 
   <div class="band bottom">
     <figure>
-      <img src="figures/fig1_architecture.png" style="width:71%;" alt="Four-tier ISO 23247 system architecture">
-      <figcaption style="width:71%;"><strong>Fig. 1.</strong> Four-tier SmartFactory AI architecture aligned with ISO 23247-1. Tier 1 separates real CWRU accelerometer recordings from physics-synthesized plant fleet telemetry. Tier 2 provides persistence and conditional SSE streaming. Tier 3 executes all DSP, inference, and physics calculations. Tier 4 renders WebGL 3D assets, 2D SCADA mimics, and ISO 55001 work-order records in a standard browser.</figcaption>
+      <img src="figures/fig1_architecture.png" style="width:71%;" alt="Four tier ISO 23247 system architecture">
+      <figcaption style="width:71%;"><strong>Fig. 1.</strong> Four tier SmartFactory AI architecture aligned with ISO 23247-1. Tier 1 separates real CWRU accelerometer recordings from physics synthesized plant fleet telemetry. Tier 2 provides persistence and conditional SSE streaming. Tier 3 executes all DSP, inference, and physics calculations. Tier 4 renders WebGL 3D assets, 2D SCADA mimics, and ISO 55001 work order records in a standard browser.</figcaption>
     </figure>
   </div>
   <div class="running-ftr">2</div>
@@ -432,18 +432,18 @@
 <!-- ==================== PAGE 3 ==================== -->
 <section class="sheet">
   <div class="running-hdr">
-    <span class="rh-left">SmartFactory AI: Browser-Based Digital Twin and Bearing Diagnostics</span>
+    <span class="rh-left">SmartFactory AI: Browser Based Digital Twin and Bearing Diagnostics</span>
     <span class="rh-right">Varghese G T et al.</span>
   </div>
 
   <div class="cols grow">
     <div class="col">
-      <p>Severity zoning relies on one shared helper using inclusive lower bounds (≥) across every view and alarm check. For Group 2 rigid machinery (15–300 kW), zones map to A (&lt;1.4 mm/s), B [1.4, 2.8), C [2.8, 4.5), and D (≥4.5 mm/s); Group 1 rigid and Group 2 flexible profiles (including P-101, labeled Class II / Flexible Base in <span class="fn">industrialDatasets.js</span>) use 2.3, 4.5, and 7.1 mm/s, while the 2-hp CWRU rig uses <span class="fn">class1-small</span> (0.71, 1.8, and 4.5 mm/s). Centralizing this function fixed an earlier inconsistency where the FFT display tested strict &gt; against hard-coded limits while alarm rules tested ≥ against machine-specific limits.</p>
+      <p>Severity zoning relies on one shared helper using inclusive lower bounds (≥) across every view and alarm check. For Group 2 rigid machinery (15 to 300 kW), zones map to A (&lt;1.4 mm/s), B [1.4, 2.8), C [2.8, 4.5), and D (≥4.5 mm/s); Group 1 rigid and Group 2 flexible profiles (including P-101, labeled Class II / Flexible Base in <span class="fn">industrialDatasets.js</span>) use 2.3, 4.5, and 7.1 mm/s, while the 2 hp CWRU rig uses <span class="fn">class1-small</span> (0.71, 1.8, and 4.5 mm/s). Centralizing this function fixed an earlier inconsistency where the FFT display tested strict &gt; against hard coded limits while alarm rules tested ≥ against machine specific limits.</p>
 
       <h3>B. Archard Wear, ISO 281 Life, and Arrhenius Aging</h3>
-      <p>Rotating-asset scenario projections combine Archard sliding wear [8] with ISO 281:2007 basic rating life [7]. Given normal load <i>W</i> (N), sliding speed <i>v</i> (m/s), hardness <i>H</i> (7 GPa for 52100 bearing steel), and wear coefficient <i>K</i>, the volumetric wear rate is:</p>
+      <p>Rotating asset scenario projections combine Archard sliding wear [10] with ISO 281:2007 basic rating life [11]. Given normal load <i>W</i> (N), sliding speed <i>v</i> (m/s), hardness <i>H</i> (7 GPa for 52100 bearing steel), and wear coefficient <i>K</i>, the volumetric wear rate is:</p>
       <div class="eq">
-        <div class="eq-body"><i>V̇</i> = <i>K</i> · <i>W</i> · <i>v</i> / <i>H</i></div>
+        <div class="eq-body"><i>dV</i> / <i>dt</i> = <i>K</i> · <i>W</i> · <i>v</i> / <i>H</i></div>
         <div class="eq-num">(2)</div>
       </div>
       <p class="noindent">while bearing fatigue life scales with shaft speed <i>n</i> (r/min) and dynamic load ratio <i>C</i>/<i>P</i> as:</p>
@@ -452,15 +452,15 @@
         <div class="eq-num">(3)</div>
       </div>
       <p class="noindent">using exponent <i>p</i> = 3 for ball bearings and <i>p</i> = 10/3 for roller bearings such as the pump's NU 308. Lubrication quality adjusts the multiplier across 0.6 (degraded), 1.0 (standard), and 1.35 (synthetic). The combined rotating wear acceleration weights ISO 281 scaling at 0.7 and the normalized Archard rate at 0.3, with a thermal factor above 35 °C ambient.</p>
-      <p>Oil-immersed transformer XFMR-302 has no rolling elements, so bearing equations do not apply. It instead uses the IEEE Std C57.91-2011 Arrhenius insulation aging acceleration factor [10] referenced to a 110 °C (383 K) hot spot:</p>
+      <p>Oil immersed transformer XFMR-302 has no rolling elements, so bearing equations do not apply. It instead uses the IEEE Std C57.91-2011 Arrhenius insulation aging acceleration factor [12] referenced to a 110 °C (383 K) hot spot:</p>
       <div class="eq">
         <div class="eq-body"><i>F</i><sub><span class="rm">AA</span></sub> = <span class="rm">exp</span>( 15000 / 383 − 15000 / (Θ<sub><i>H</i></sub> + 273) )</div>
         <div class="eq-num">(4)</div>
       </div>
-      <p class="noindent">where winding hot-spot temperature Θ<sub><i>H</i></sub> sums ambient temperature, top-oil rise 35(<i>L</i>/<i>L</i><sub>0</sub>)<sup>1.6</sup>, and hot-spot gradient 23(<i>L</i>/<i>L</i><sub>0</sub>)<sup>1.8</sup>.</p>
+      <p class="noindent">where winding hot spot temperature Θ<sub><i>H</i></sub> sums ambient temperature, top oil rise 35(<i>L</i>/<i>L</i><sub>0</sub>)<sup>1.6</sup>, and hot spot gradient 23(<i>L</i>/<i>L</i><sub>0</sub>)<sup>1.8</sup> (adjusted by 1.25 for poor and 0.92 for synthetic coolant).</p>
 
-      <h3>C. Two-Parameter Weibull and Monte Carlo RUL</h3>
-      <p>Component reliability curves follow the two-parameter Weibull distribution [9]:</p>
+      <h3>C. Two Parameter Weibull and Monte Carlo RUL</h3>
+      <p>Component reliability curves follow the two parameter Weibull distribution [13]:</p>
       <div class="eq">
         <div class="eq-body"><i>F</i>(<i>t</i>) = 1 − <span class="rm">exp</span>[ −(<i>t</i> / η)<sup>β</sup> ], &nbsp;&nbsp; <i>R</i>(<i>t</i>) = 1 − <i>F</i>(<i>t</i>)</div>
         <div class="eq-num">(5)</div>
@@ -469,24 +469,24 @@
         <div class="eq-body"><i>h</i>(<i>t</i>) = (β / η)(<i>t</i> / η)<sup>β−1</sup>, &nbsp;&nbsp; <i>B</i><sub>10</sub> = η(−<span class="rm">ln</span> 0.9)<sup>1/β</sup></div>
         <div class="eq-num">(6)</div>
       </div>
-      <p class="noindent">For failure-time samples, <span class="fn">fitWeibull2P()</span> fits β, η, and <i>R</i><sup>2</sup> by Bernard median-rank regression, <i>F<sub>i</sub></i> = (<i>i</i> − 0.3)/(<i>n</i> + 0.4).</p>
-      <p>To express input uncertainty rather than reporting a single deterministic day count, each what-if call executes <i>N</i> = 1,000 trials via a seeded Mulberry32 generator and Box-Muller normal draws: load ±5%, ambient temperature ±2 °C, lubrication multiplier ±8%, and wear coefficient <i>K</i> ±10%. The endpoint reports mean, standard deviation, P10 (conservative planning limit), P50 (median), and P90 (optimistic limit). Seeding guarantees exact repeatability for identical inputs.</p>
+      <p class="noindent">For failure time samples, <span class="fn">fitWeibull2P()</span> fits β, η, and <i>R</i><sup>2</sup> by Bernard median rank regression, <i>F<sub>i</sub></i> = (<i>i</i> − 0.3)/(<i>n</i> + 0.4).</p>
+      <p>To express input uncertainty rather than reporting a single deterministic day count, each what if call executes <i>N</i> = 1,000 trials via a seeded Mulberry32 generator and Box-Muller normal draws: load ±5%, ambient temperature ±2 °C, lubrication multiplier ±8%, and wear coefficient <i>K</i> ±10%. The endpoint reports mean, standard deviation, P10 (conservative planning limit), P50 (median), and P90 (optimistic limit). Seeding guarantees exact repeatability for identical inputs.</p>
 
       <h3>D. Runtime Bearing Classifier Inference</h3>
-      <p>Training runs offline in Python (<span class="fn">scikit-learn</span>), and the standardized multinomial logistic regression weights are exported to <span class="fn">cwru_model.json</span>. Node.js executes exact Float64 matrix-vector multiplication and softmax normalization (~0.002 ms over 10,000 calls), avoiding external Python bridges at runtime while matching Python outputs directly.</p>
+      <p>Training runs offline in Python (<span class="fn">scikit-learn</span>), and the standardized multinomial logistic regression weights are exported to <span class="fn">cwru_model.json</span>. Node.js executes exact Float64 matrix vector multiplication and softmax normalization (~0.002 ms over 10,000 calls), avoiding external Python bridges at runtime while matching Python outputs directly.</p>
     </div>
 
     <div class="col">
       <h2 class="first">V. Experimental Setup: CWRU Dataset</h2>
-      <p>Because no physical bearing test rig was available, diagnostic validation uses 40 official Drive-End <span class="fn">.mat</span> recordings from the CWRU Bearing Data Center [13], acquired on a 2-hp (1.49 kW) Reliance Electric motor fitted with an SKF 6205-2RS JEM ball bearing. Bearing dimensions are <i>Z</i> = 9 balls, ball diameter <i>d</i> = 7.94 mm (0.3126 in), pitch diameter <i>D</i> = 39.04 mm (1.537 in), and contact angle θ = 0°. From standard rolling-element kinematics [4], characteristic defect-frequency multipliers relative to shaft rotation <i>f<sub>r</sub></i> are BPFO = 3.5848 <i>f<sub>r</sub></i>, BPFI = 5.4152 <i>f<sub>r</sub></i>, BSF = 2.3567 <i>f<sub>r</sub></i>, and FTF = 0.3983 <i>f<sub>r</sub></i>.</p>
-      <p>Two data-integrity checks recommended by Smith and Randall [5] were enforced inside <span class="fn">scripts/prepare_and_validate_cwru.py</span>:</p>
+      <p>Because no physical bearing test rig was available, diagnostic validation uses 40 official Drive End <span class="fn">.mat</span> recordings from the CWRU Bearing Data Center [3], acquired on a 2 hp (1.49 kW) Reliance Electric motor fitted with an SKF 6205-2RS JEM ball bearing. Bearing dimensions are <i>Z</i> = 9 balls, ball diameter <i>d</i> = 7.94 mm (0.3126 in), pitch diameter <i>D</i> = 39.04 mm (1.537 in), and contact angle θ = 0°. From standard rolling element kinematics [7], characteristic defect frequency multipliers relative to shaft rotation <i>f<sub>r</sub></i> are BPFO = 3.5848 <i>f<sub>r</sub></i>, BPFI = 5.4152 <i>f<sub>r</sub></i>, BSF = 2.3567 <i>f<sub>r</sub></i>, and FTF = 0.3983 <i>f<sub>r</sub></i>.</p>
+      <p>Two data integrity checks recommended by Smith and Randall [8] were enforced inside <span class="fn">scripts/prepare_and_validate_cwru.py</span>:</p>
       <ul class="tight">
-        <li><b>Sampling-rate harmonization:</b> Full-record Pearson kurtosis on normal baseline files 97–100 measured 2.76, 2.93, 2.93, and 2.96, matching the 48 kHz records reported in [5]. All four normal files were anti-alias FIR low-pass filtered and polyphase-decimated by 4 to 12,000 Hz so every class shares an identical 6,000 Hz Nyquist band.</li>
-        <li><b>Duplicate-channel exclusion:</b> File <span class="fn">99_Normal_2HP.mat</span> stores both <span class="fn">X098_DE_time</span> and <span class="fn">X099_DE_time</span>. Our loader selects the MATLAB key strictly by record ID (<span class="fn">X099_DE_time</span>) to prevent cross-load leakage. SHA-256 checksums for all 40 raw files are logged in <span class="fn">benchmarks/cwru_validation_results.json</span>.</li>
+        <li><b>Sampling rate harmonization:</b> Full record Pearson kurtosis on normal baseline files 97 to 100 measured 2.76, 2.93, 2.93, and 2.96, matching the 48 kHz records reported in [8]. All four normal files were anti alias FIR low pass filtered and polyphase decimated by 4 to 12,000 Hz so every class shares an identical 6,000 Hz Nyquist band.</li>
+        <li><b>Duplicate channel exclusion:</b> File <span class="fn">99_Normal_2HP.mat</span> stores both <span class="fn">X098_DE_time</span> and <span class="fn">X099_DE_time</span>. Our loader selects the MATLAB key strictly by record ID (<span class="fn">X099_DE_time</span>) to prevent cross load leakage. SHA-256 checksums for all 40 raw files are logged in <span class="fn">benchmarks/cwru_validation_results.json</span>.</li>
       </ul>
 
       <div class="tbl-wrap" style="margin-top:8pt;">
-        <div class="tbl-cap"><strong>Table II</strong>Summary of Harmonized CWRU Drive-End Dataset (12 kHz, N = 4,096)</div>
+        <div class="tbl-cap"><strong>Table II</strong>Summary of Harmonized CWRU Drive End Dataset (12 kHz, N = 4,096)</div>
         <table>
           <thead>
             <tr>
@@ -498,24 +498,24 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td>Normal</td><td>97–100</td><td class="ctr">None</td><td class="ctr">48 kHz</td><td class="num">101</td></tr>
-            <tr><td>Inner Race</td><td>105–108, 169–172, 209–212</td><td class="ctr">0.007, 0.014, 0.021</td><td class="ctr">12 kHz</td><td class="num">349</td></tr>
-            <tr><td>Ball</td><td>118–121, 185–188, 222–225</td><td class="ctr">0.007, 0.014, 0.021</td><td class="ctr">12 kHz</td><td class="num">348</td></tr>
-            <tr><td>Outer Race*</td><td>130–133, 197–200, 234–237</td><td class="ctr">0.007, 0.014, 0.021</td><td class="ctr">12 kHz</td><td class="num">348</td></tr>
-            <tr class="hl"><td>Total</td><td>40 recordings (0–3 HP)</td><td class="ctr">3 severities</td><td class="ctr">12 kHz†</td><td class="num">1,146</td></tr>
+            <tr><td>Normal</td><td>97 to 100</td><td class="ctr">None</td><td class="ctr">48 kHz</td><td class="num">101</td></tr>
+            <tr><td>Inner Race</td><td>105 to 108, 169 to 172, 209 to 212</td><td class="ctr">0.007, 0.014, 0.021</td><td class="ctr">12 kHz</td><td class="num">349</td></tr>
+            <tr><td>Ball</td><td>118 to 121, 185 to 188, 222 to 225</td><td class="ctr">0.007, 0.014, 0.021</td><td class="ctr">12 kHz</td><td class="num">348</td></tr>
+            <tr><td>Outer Race*</td><td>130 to 133, 197 to 200, 234 to 237</td><td class="ctr">0.007, 0.014, 0.021</td><td class="ctr">12 kHz</td><td class="num">348</td></tr>
+            <tr class="hl"><td>Total</td><td>40 recordings (0 to 3 HP)</td><td class="ctr">3 severities</td><td class="ctr">12 kHz†</td><td class="num">1,146</td></tr>
           </tbody>
         </table>
-        <div class="tbl-note">*Centered load-zone position (6:00). †Normal files decimated 48 → 12 kHz. Motor speeds across 0–3 HP: ~1797, 1772, 1750, and 1725 r/min.</div>
+        <div class="tbl-note">*Centered load zone position (6:00). †Normal files decimated 48 → 12 kHz. Motor speeds across 0 to 3 HP: ~1797, 1772, 1750, and 1725 r/min.</div>
       </div>
 
-      <p>Signals were segmented into non-overlapping 4,096-sample windows (0.3413 s, Δ<i>f</i> = 2.9297 Hz) as listed in Table II. Evaluation uses strict 4-fold LOLO-CV: each fold trains on three motor loads and tests solely on the held-out fourth load (0, 1, 2, or 3 HP), preventing random window overlap between train and test splits.</p>
+      <p>Signals were segmented into non overlapping 4,096 sample windows (0.3413 s, Δ<i>f</i> = 2.9297 Hz) as listed in Table II. Evaluation uses strict 4 fold LOLO CV: each fold trains on three motor loads and tests solely on the held out fourth load (0, 1, 2, or 3 HP), preventing random window overlap between train and test splits.</p>
       <p>Three feature configurations were compared for ablation:</p>
       <ul class="tight">
         <li><b>RMS Only (1 feature):</b> raw acceleration RMS (g).</li>
-        <li><b>Time-Domain Only (9 features):</b> RMS, standard deviation, peak, peak-to-peak, crest factor, skewness, kurtosis, shape factor, and impulse factor.</li>
-        <li><b>TD + FFT + Hilbert Env (16 features):</b> 6 time-domain features, 4 Hann FFT band means across 10–5800 Hz, envelope RMS, and 5 noise-normalized envelope harmonic ratios at 1X, 2X, BPFO+2×BPFO, BPFI+2×BPFI, and BSF+2×BSF.</li>
+        <li><b>Time Domain Only (9 features):</b> RMS, standard deviation, peak, peak to peak, crest factor, skewness, kurtosis, shape factor, and impulse factor.</li>
+        <li><b>TD + FFT + Hilbert Env (16 features):</b> 6 time domain features, 4 Hann FFT band means across 10 to 5800 Hz, envelope RMS, and 5 noise normalized envelope harmonic ratios at 1X, 2X, BPFO+2×BPFO, BPFI+2×BPFI, and BSF+2×BSF.</li>
       </ul>
-      <p>All tests ran on Node.js v22.21.1 and Python 3.14.4 (<span class="fn">scipy</span> 1.17.1, <span class="fn">numpy</span> 2.4.4, <span class="fn">scikit-learn</span> 1.8.0) on Windows 11. Twenty-two representative physical segments (753.5 kB JSON) are bundled for interactive replay inside the Vibration Spectrum tab of the Digital Twin UI.</p>
+      <p>All tests ran on Node.js v22.21.1 and Python 3.14.4 (<span class="fn">scipy</span> 1.17.1, <span class="fn">numpy</span> 2.4.4, <span class="fn">scikit-learn</span> 1.8.0) on Windows 11. Twenty two representative physical segments (753.5 kB JSON) are bundled for interactive replay inside the Vibration Spectrum tab of the Digital Twin UI.</p>
     </div>
   </div>
   <div class="running-ftr">3</div>
@@ -524,14 +524,14 @@
 <!-- ==================== PAGE 4 ==================== -->
 <section class="sheet">
   <div class="running-hdr">
-    <span class="rh-left">SmartFactory AI: Browser-Based Digital Twin and Bearing Diagnostics</span>
+    <span class="rh-left">SmartFactory AI: Browser Based Digital Twin and Bearing Diagnostics</span>
     <span class="rh-right">Varghese G T et al.</span>
   </div>
 
   <div class="band top">
     <figure>
       <img src="figures/fig2_cwru_envelope.png" style="width:88%;" alt="CWRU Hilbert envelope spectra">
-      <figcaption style="width:88%;"><strong>Fig. 2.</strong> Hilbert-transform envelope spectra computed directly in Node.js for four official 0 HP CWRU Drive-End segments (window index 1, <i>N</i> = 4,096, 12 kHz harmonized, 2000–5500 Hz carrier band). Dashed vertical guides indicate theoretical SKF 6205-2RS defect frequencies.</figcaption>
+      <figcaption style="width:88%;"><strong>Fig. 2.</strong> Hilbert transform envelope spectra computed directly in Node.js for four official 0 HP CWRU Drive End segments (window index 1, <i>N</i> = 4,096, 12 kHz harmonized, 2000 to 5500 Hz carrier band). Dashed vertical guides indicate theoretical SKF 6205-2RS defect frequencies.</figcaption>
     </figure>
   </div>
 
@@ -540,20 +540,20 @@
       <h2 class="first">VI. Results and Discussion</h2>
 
       <h3>A. DSP Verification and Envelope Spectra</h3>
-      <p>A two-tone sine test (2.5 sin(2π·50<i>t</i>) + 1.2 sin(2π·120<i>t</i>), <i>N</i> = 2,048, <i>f<sub>s</sub></i> = 2,048 Hz) verified exact bin amplitudes with a Parseval relative error of 3.93 × 10<sup>−15</sup>. Over 50 repeated runs on 4,096-sample arrays, the radix-2 FFT averaged 1.116 ms and full Hilbert envelope demodulation averaged 1.488 ms. All six ISO 10816-3 boundary transitions (1.39/1.40, 2.79/2.80, and 4.49/4.50 mm/s) classified to the expected zone.</p>
-      <p>Fig. 2 plots live Node.js envelope spectra from four 0 HP recordings. Normal baseline record 97 contains electrical hum lines at 120 and 240 Hz with minimal energy near any defect guide (window kurtosis 2.70; full-record kurtosis 2.76). Inner-race fault record 105 (0.007 in) shows sharp spikes at BPFI (162.2 Hz) and 2×BPFI (324.4 Hz) alongside shaft-speed sidebands. Outer-race fault record 130 (0.007 in) concentrates energy cleanly on BPFO (107.3 Hz) and 2×BPFO (214.6 Hz). Ball fault record 118 stays weak and diffuse (kurtosis 2.88, RMS 0.137 g), matching the observation in [5] that ball defects often exhibit lower crest factors than race spalls.</p>
+      <p>A two tone sine test (2.5 sin(2π·50<i>t</i>) + 1.2 sin(2π·120<i>t</i>), <i>N</i> = 2,048, <i>f<sub>s</sub></i> = 2,048 Hz) verified exact bin amplitudes with a Parseval relative error of 3.93 × 10<sup>−15</sup>. Over 50 repeated runs on 4,096 sample arrays, the radix 2 FFT averaged 1.116 ms and full Hilbert envelope demodulation averaged 1.488 ms. All six ISO 10816-3 boundary transitions (1.39/1.40, 2.79/2.80, and 4.49/4.50 mm/s) classified to the expected zone.</p>
+      <p>Fig. 2 plots live Node.js envelope spectra from four 0 HP recordings. Normal baseline record 97 contains electrical hum lines at 120 and 240 Hz with minimal energy near any defect guide (window kurtosis 2.70; full record kurtosis 2.76). Inner race fault record 105 (0.007 in) shows sharp spikes at BPFI (162.2 Hz) and 2×BPFI (324.4 Hz) alongside shaft speed sidebands. Outer race fault record 130 (0.007 in) concentrates energy cleanly on BPFO (107.3 Hz) and 2×BPFO (214.6 Hz). Ball fault record 118 stays weak and diffuse (kurtosis 2.88, RMS 0.137 g), matching the observation in [8] that ball defects often exhibit lower crest factors than race spalls.</p>
     </div>
 
     <div class="col">
-      <h3 style="margin-top:0;">B. Cross-Load Fault Classification Ablation</h3>
-      <p>Evaluating a single fault diameter (0.007 in only) inflates RMS-threshold accuracy because the four classes happen to occupy separate amplitude ranges on that subset. Combining 0.007, 0.014, and 0.021 in defects removes that shortcut. At 0 HP, mild outer-race record 130 reads 0.6695 g RMS while medium outer-race record 197 reads 0.1007 g, below both ball fault 185 (0.1527 g) and inner-race fault 169 (0.1978 g). As Table III reports, RMS alone drops to 71.20% overall accuracy (41.83% recall on Inner Race, 66.67% on Outer Race).</p>
-      <p>Adding real FFT spectral bands and Hilbert envelope defect ratios produces a 13.53 percentage-point gain on logistic regression (83.42% to 96.95%) and cuts fold-to-fold standard deviation from 6.86% to 2.09%. Random forest improves from 94.59% to 99.56%, misclassifying 5 of 1,146 held-out windows (1 inner-race and 4 outer-race windows labeled as ball fault). Logistic regression was selected for live Node.js deployment because dot-product inference requires no tree serialization. On all 22 bundled physical segments, Node.js matched Python <span class="fn">scipy</span>/<span class="fn">sklearn</span> features within 5 × 10<sup>−5</sup> g RMS and 0.0046 kurtosis (21/22 exact matches, 2.89 ms mean total time).</p>
+      <h3 style="margin-top:0;">B. Cross Load Fault Classification Ablation</h3>
+      <p>Evaluating a single fault diameter (0.007 in only) inflates RMS threshold accuracy because the four classes happen to occupy separate amplitude ranges on that subset. Combining 0.007, 0.014, and 0.021 in defects removes that shortcut. At 0 HP, mild outer race record 130 reads 0.6695 g RMS while medium outer race record 197 reads 0.1007 g, below both ball fault 185 (0.1527 g) and inner race fault 169 (0.1978 g). As Table III reports, RMS alone drops to 71.20% overall accuracy (41.83% recall on Inner Race, 66.67% on Outer Race).</p>
+      <p>Adding real FFT spectral bands and Hilbert envelope defect ratios produces a 13.53 percentage point gain on logistic regression (83.42% to 96.95%) and cuts fold to fold standard deviation from 6.86% to 2.09%. Random forest improves from 94.59% to 99.56%, misclassifying 5 of 1,146 held out windows (1 inner race and 4 outer race windows labeled as ball fault). Logistic regression was selected for live Node.js deployment because dot product inference requires no tree serialization. On all 22 bundled physical segments, Node.js matched Python <span class="fn">scipy</span>/<span class="fn">sklearn</span> features within 5 × 10<sup>−5</sup> g RMS and 0.0046 kurtosis (21/22 exact matches, 2.89 ms mean total time).</p>
     </div>
   </div>
 
   <div class="band bottom">
     <div class="tbl-wrap" style="margin:0;">
-      <div class="tbl-cap"><strong>Table III</strong>Four-Fold Leave-One-Load-Out Cross-Validation Results on 40 CWRU Recordings (<i>n</i> = 1,146 Windows)</div>
+      <div class="tbl-cap"><strong>Table III</strong>Four Fold Leave One Load Out Cross Validation Results on 40 CWRU Recordings (<i>n</i> = 1,146 Windows)</div>
       <table>
         <thead>
           <tr>
@@ -561,7 +561,7 @@
             <th class="num">Feat.</th>
             <th class="num">Acc. (%)</th>
             <th class="num">± SD (%)</th>
-            <th class="num">Macro-F1 (%)</th>
+            <th class="num">Macro F1 (%)</th>
             <th class="num">0 HP</th>
             <th class="num">1 HP</th>
             <th class="num">2 HP</th>
@@ -570,15 +570,15 @@
         </thead>
         <tbody>
           <tr><td>RMS Threshold Only (LogReg)</td><td class="num">1</td><td class="num">71.20</td><td class="num">2.55</td><td class="num">75.07</td><td class="num">75.64</td><td class="num">69.31</td><td class="num">70.00</td><td class="num">70.10</td></tr>
-          <tr><td>Time-Domain Only (LogReg)</td><td class="num">9</td><td class="num">83.42</td><td class="num">6.86</td><td class="num">86.06</td><td class="num">83.64</td><td class="num">88.97</td><td class="num">88.97</td><td class="num">72.16</td></tr>
-          <tr><td>Time-Domain Only (Gaussian NB)</td><td class="num">9</td><td class="num">84.82</td><td class="num">5.44</td><td class="num">86.10</td><td class="num">75.27</td><td class="num">87.93</td><td class="num">87.59</td><td class="num">87.97</td></tr>
-          <tr><td>Time-Domain Only (Random Forest)</td><td class="num">9</td><td class="num">94.59</td><td class="num">4.12</td><td class="num">95.57</td><td class="num">92.73</td><td class="num">100.00</td><td class="num">96.55</td><td class="num">89.00</td></tr>
+          <tr><td>Time Domain Only (LogReg)</td><td class="num">9</td><td class="num">83.42</td><td class="num">6.86</td><td class="num">86.06</td><td class="num">83.64</td><td class="num">88.97</td><td class="num">88.97</td><td class="num">72.16</td></tr>
+          <tr><td>Time Domain Only (Gaussian NB)</td><td class="num">9</td><td class="num">84.82</td><td class="num">5.44</td><td class="num">86.10</td><td class="num">75.27</td><td class="num">87.93</td><td class="num">87.59</td><td class="num">87.97</td></tr>
+          <tr><td>Time Domain Only (Random Forest)</td><td class="num">9</td><td class="num">94.59</td><td class="num">4.12</td><td class="num">95.57</td><td class="num">92.73</td><td class="num">100.00</td><td class="num">96.55</td><td class="num">89.00</td></tr>
           <tr><td>TD + FFT + Hilbert Env (Gaussian NB)</td><td class="num">16</td><td class="num">86.56</td><td class="num">4.17</td><td class="num">87.50</td><td class="num">79.27</td><td class="num">88.97</td><td class="num">89.31</td><td class="num">88.32</td></tr>
           <tr class="hl"><td>TD + FFT + Hilbert Env (LogReg)*</td><td class="num">16</td><td class="num">96.95</td><td class="num">2.09</td><td class="num">97.14</td><td class="num">96.36</td><td class="num">99.31</td><td class="num">98.28</td><td class="num">93.81</td></tr>
           <tr class="hl"><td>TD + FFT + Hilbert Env (Random Forest)</td><td class="num">16</td><td class="num">99.56</td><td class="num">0.74</td><td class="num">99.64</td><td class="num">100.00</td><td class="num">100.00</td><td class="num">100.00</td><td class="num">98.28</td></tr>
         </tbody>
       </table>
-      <div class="tbl-note">*Deployed inside the live Node.js server using exported Float64 weights for zero-dependency inference. Each fold column shows accuracy (%) on that unseen motor load.</div>
+      <div class="tbl-note">*Deployed inside the live Node.js server using exported Float64 weights for zero dependency inference. Each fold column shows accuracy (%) on that unseen motor load.</div>
     </div>
   </div>
   <div class="running-ftr">4</div>
@@ -587,33 +587,33 @@
 <!-- ==================== PAGE 5 ==================== -->
 <section class="sheet">
   <div class="running-hdr">
-    <span class="rh-left">SmartFactory AI: Browser-Based Digital Twin and Bearing Diagnostics</span>
+    <span class="rh-left">SmartFactory AI: Browser Based Digital Twin and Bearing Diagnostics</span>
     <span class="rh-right">Varghese G T et al.</span>
   </div>
 
   <div class="band top">
     <figure>
-      <img src="figures/fig3_ablation_and_cm.png" style="width:94%;" alt="LOLO-CV ablation and confusion matrices">
-      <figcaption style="width:94%;"><strong>Fig. 3.</strong> (a) 4-fold LOLO-CV accuracy across feature sets and classifiers with ±1 SD error bars across the four held-out motor loads. (b)–(d) Aggregated confusion matrices across all 1,146 test windows. Adding FFT and Hilbert envelope ratios removes the heavy Inner Race and Outer Race confusion produced by RMS alone.</figcaption>
+      <img src="figures/fig3_ablation_and_cm.png" style="width:94%;" alt="LOLO CV ablation and confusion matrices">
+      <figcaption style="width:94%;"><strong>Fig. 3.</strong> (a) 4 fold LOLO CV accuracy across feature sets and classifiers with ±1 SD error bars across the four held out motor loads. (b) to (d) Aggregated confusion matrices across all 1,146 test windows. Adding FFT and Hilbert envelope ratios removes the heavy Inner Race and Outer Race confusion produced by RMS alone.</figcaption>
     </figure>
   </div>
 
   <div class="cols grow">
     <div class="col">
       <h3 style="margin-top:0;">C. Error Structure and Load Generalization</h3>
-      <p>Inspecting the confusion matrices in Fig. 3(b)–(d) shows where gains occur. With RMS alone, 116 Inner Race windows are misassigned to Outer Race and 116 Outer Race windows to Ball because defect amplitude varies non-monotonically with diameter and load. Under the live 16-feature logistic regression model, 338 of 349 Inner Race windows, 338 of 348 Ball windows, and 338 of 348 Outer Race windows classify correctly across unseen loads (3 Normal windows fall into Outer Race, 1 into Ball). Performance dips slightly at 3 HP (93.81% for LogReg, 98.28% for RF) where higher motor slip lowers shaft speed toward 1725 r/min and broadens harmonic sidebands.</p>
+      <p>Inspecting the confusion matrices in Fig. 3(b) to (d) shows where gains occur. With RMS alone, 116 Inner Race windows are misassigned to Outer Race and 116 Outer Race windows to Ball because defect amplitude varies non monotonically with diameter and load. Under the live 16 feature logistic regression model, 338 of 349 Inner Race windows, 338 of 348 Ball windows, and 338 of 348 Outer Race windows classify correctly across unseen loads (3 Normal windows fall into Outer Race, 1 into Ball). Performance dips slightly at 3 HP (93.81% for LogReg, 98.28% for RF) where higher motor slip lowers shaft speed toward 1725 r/min and broadens harmonic sidebands.</p>
     </div>
 
     <div class="col">
       <h3 style="margin-top:0;">D. Weibull Reliability and Monte Carlo RUL</h3>
-      <p>Fig. 4 illustrates reliability outputs for pump P-101 (β = 2.35, η = 32,000 h). At 28,450 accumulated hours, past its <i>B</i><sub>10</sub> life of 12,282 h, cumulative failure probability reaches 53.2% (reliability 46.8%). Starting from a 120-day nominal baseline RUL, 1,000 seeded Monte Carlo trials produce P10–P90 = 96–154 days (P50 = 120 days, mean = 122.5 days, σ = 23.1 days) at nominal duty (1450 r/min, 100% load, 32 °C, standard lubrication). Raising speed to 1650 r/min, load to 115%, ambient heat to 40 °C, and switching to degraded lubrication lowers the distribution to P10–P90 = 25–42 days (P50 = 33 days, mean = 33.3 days, σ = 6.7 days). Reporting P10 alongside P50 gives maintenance planners a conservative shutdown window rather than a point guess.</p>
+      <p>Fig. 4 illustrates reliability outputs for pump P-101 (β = 2.35, η = 32,000 h). At 28,450 accumulated hours, past its <i>B</i><sub>10</sub> life of 12,282 h, cumulative failure probability reaches 53.2% (reliability 46.8%). Starting from a 120 day nominal baseline RUL, 1,000 seeded Monte Carlo trials produce P10 to P90 = 96 to 154 days (P50 = 120 days, mean = 122.5 days, σ = 23.1 days) at nominal duty (1450 r/min, 100% load, 32 °C, standard lubrication). Raising speed to 1650 r/min, load to 115%, ambient heat to 40 °C, and switching to degraded lubrication lowers the distribution to P10 to P90 = 25 to 42 days (P50 = 33 days, mean = 33.3 days, σ = 6.7 days). Reporting P10 alongside P50 gives maintenance planners a conservative shutdown window rather than a point guess.</p>
     </div>
   </div>
 
   <div class="band bottom">
     <figure>
       <img src="figures/fig4_weibull_montecarlo.png" style="width:97%;" alt="Weibull CDF/Reliability and Monte Carlo RUL">
-      <figcaption style="width:97%;"><strong>Fig. 4.</strong> (a) Two-parameter Weibull CDF <i>F</i>(<i>t</i>) and reliability <i>R</i>(<i>t</i>) for centrifugal pump P-101 with <i>B</i><sub>10</sub> life (12,282 h) and current runtime (28,450 h) marked. (b) Seeded <i>N</i> = 1,000 Monte Carlo RUL distributions comparing nominal duty against moderate overload and degraded lubrication (base RUL = 120 d).</figcaption>
+      <figcaption style="width:97%;"><strong>Fig. 4.</strong> (a) Two parameter Weibull CDF <i>F</i>(<i>t</i>) and reliability <i>R</i>(<i>t</i>) for centrifugal pump P-101 with <i>B</i><sub>10</sub> life (12,282 h) and current runtime (28,450 h) marked. (b) Seeded <i>N</i> = 1,000 Monte Carlo RUL distributions comparing nominal duty against moderate overload and degraded lubrication (base RUL = 120 d).</figcaption>
     </figure>
   </div>
   <div class="running-ftr">5</div>
@@ -622,22 +622,22 @@
 <!-- ==================== PAGE 6 ==================== -->
 <section class="sheet">
   <div class="running-hdr">
-    <span class="rh-left">SmartFactory AI: Browser-Based Digital Twin and Bearing Diagnostics</span>
+    <span class="rh-left">SmartFactory AI: Browser Based Digital Twin and Bearing Diagnostics</span>
     <span class="rh-right">Varghese G T et al.</span>
   </div>
 
   <div class="band top">
     <figure>
-      <img src="figures/fig5_api_latency.png" style="width:90%;" alt="API latency p50 and p95">
-      <figcaption style="width:90%;"><strong>Fig. 5.</strong> Measured median (p50) and 95th-percentile (p95) response times for primary Express 5 + SQLite endpoints across 15 warmed loopback requests on Node.js v22.21.1.</figcaption>
+      <img src="figures/fig5_api_latency.png" style="width:82%;" alt="API latency p50 and p95">
+      <figcaption style="width:82%;"><strong>Fig. 5.</strong> Measured median (p50) and 95th percentile (p95) response times for primary Express 5 + SQLite endpoints across 15 warmed loopback requests on Node.js v22.21.1.</figcaption>
     </figure>
   </div>
 
   <div class="cols grow">
     <div class="col">
       <h3 style="margin-top:0;">E. Software Performance and Browser Verification</h3>
-      <p>Every primary API route completed in under 10 ms median across 15 warmed loopback runs (Fig. 5). Compute-bound endpoints stayed responsive: <span class="fn">/api/analytics/fft/P-101</span> (2,048-pt FFT and envelope) averaged 6.23 ms median, <span class="fn">/api/cwru/analyze/:id</span> (4,096-pt FFT, Hilbert envelope, and classifier) 5.82 ms, and <span class="fn">POST /api/what-if/P-101</span> (1,000 Monte Carlo trials) 5.50 ms median (6.26 ms p95).</p>
-      <p>Automated headless Google Chrome runs over the DevTools Protocol visited 11 route views (6 asset twins plus Predictions, Work Orders, Reliability, Lifecycle, and Gateway; initial load at Overview), opened the Vibration Spectrum tab, toggled CWRU Real Data replay, and checked the Simulator &amp; Curves tab. JS heap started at 133.8 MB on initial load and stayed bounded between 157.6 MB and 224.0 MB across the 11 route views (200.5 MB final) while cycling through all six 3D assets, including the 39.1 MB robot GLB, confirming that viewer-owned GPU resources disposed cleanly on unmount. All functional API tests (initialization, telemetry, normal and alarm states, FFT, RUL shifts, work orders, and SQLite logs) passed.</p>
+      <p>Every primary API route completed in under 10 ms median across 15 warmed loopback runs (Fig. 5). Compute bound endpoints stayed responsive: <span class="fn">/api/analytics/fft/P-101</span> (2,048 pt FFT and envelope) averaged 6.23 ms median, <span class="fn">/api/cwru/analyze/:id</span> (4,096 pt FFT, Hilbert envelope, and classifier) 5.82 ms, and <span class="fn">POST /api/what-if/P-101</span> (1,000 Monte Carlo trials) 5.50 ms median (6.26 ms p95).</p>
+      <p>Automated headless Google Chrome runs over the DevTools Protocol visited 11 route views (6 asset twins plus Predictions, Work Orders, Reliability, Lifecycle, and Gateway; initial load at Overview), opened the Vibration Spectrum tab, toggled CWRU Real Data replay, and checked the Simulator &amp; Curves tab. JS heap started at 133.8 MB on initial load and stayed bounded between 157.6 MB and 224.0 MB across the 11 route views (200.5 MB final) while cycling through all six 3D assets, including the 39.1 MB robot GLB, confirming that viewer owned GPU resources disposed cleanly on unmount. All functional API tests (initialization, telemetry, normal and alarm states, FFT, RUL shifts, work orders, and SQLite logs) passed.</p>
 
       <div class="tbl-wrap" style="margin-top:8pt;">
         <div class="tbl-cap"><strong>Table IV</strong>Build, Browser Verification, and Runtime Metrics</div>
@@ -647,7 +647,7 @@
           </thead>
           <tbody>
             <tr><td>Vite production build (2,708 modules)</td><td class="num">10.83 s (0 warnings)</td></tr>
-            <tr><td>Initial JS entry chunk (code-split)</td><td class="num">2.98 kB (1.20 kB gz)</td></tr>
+            <tr><td>Initial JS entry chunk (code split)</td><td class="num">2.98 kB (1.20 kB gz)</td></tr>
             <tr><td>Total dist/ size (app + 4 GLB models)</td><td class="num">67.81 MB (3.09 + 64.72)</td></tr>
             <tr><td>DOMContentLoaded / Load (headless Chrome)</td><td class="num">368 ms / 370 ms</td></tr>
             <tr><td>Cached switch back to P-101</td><td class="num">66 ms</td></tr>
@@ -666,17 +666,17 @@
       <h2 class="first">VII. Limitations and Future Work</h2>
       <p>Four boundaries apply to the present version:</p>
       <ul class="tight">
-        <li><b>No live plant hardware or broker stream:</b> Fault diagnostics were tested on physical CWRU rig data, whereas the six plant fleet assets still use physics-synthesized telemetry and simulated MQTT/OPC-UA packet schemas rather than a live broker or PLC. Hardware trials require ESP32 or PLC edge gateways feeding real accelerometers and RTDs over MQTT.</li>
-        <li><b>Single bearing family:</b> All 40 CWRU files come from one SKF 6205-2RS JEM bearing under controlled motor loads. Generalization to variable speeds, different bearing geometries, and run-to-failure sets (Paderborn, NASA IMS) remains untested.</li>
+        <li><b>No live plant hardware or broker stream:</b> Fault diagnostics were tested on physical CWRU rig data, whereas the six plant fleet assets still use physics synthesized telemetry and simulated MQTT/OPC-UA packet schemas rather than a live broker or PLC. Hardware trials require ESP32 or PLC edge gateways feeding real accelerometers and RTDs over MQTT.</li>
+        <li><b>Single bearing family:</b> All 40 CWRU files come from one SKF 6205-2RS JEM bearing under controlled motor loads. Generalization to variable speeds, different bearing geometries, and run to failure sets (Paderborn, NASA IMS) remains untested.</li>
         <li><b>Simplified thermal and fluid views:</b> The GLSL shader maps Gaussian fields from probe coordinates rather than solving volumetric FEA, and 2D SCADA mimics omit Navier-Stokes CFD.</li>
-        <li><b>Model transfer size:</b> ROB-001.glb accounts for 39.1 MB of the 64.72 MB model bundle. Draco or Meshopt compression will reduce first-visit load times on slower links.</li>
+        <li><b>Model transfer size:</b> ROB-001.glb accounts for 39.1 MB of the 64.72 MB model bundle. Draco or Meshopt compression will reduce first visit load times on slower links.</li>
       </ul>
 
       <h2>VIII. Conclusion</h2>
-      <p>This paper presented SmartFactory AI, a browser-based four-tier digital twin structured around ISO 23247-1 that combines WebGL 3D visualization, GLSL surface-heat shaders, 2D SCADA mimics, ISO 55001 work-order records, and verified signal-processing code without desktop plugins. Analytical implementations of the radix-2 Cooley-Tukey FFT, Hilbert envelope demodulation, Archard/ISO 281 scaling, IEEE C57.91 Arrhenius aging, and seeded Monte Carlo sampling align documentation and software directly. On 40 CWRU recordings across three fault diameters (0.18, 0.36, and 0.53 mm) and four motor loads, adding FFT and envelope features raised unseen-load logistic regression accuracy from 71.20% (RMS only) and 83.42% (time-domain only) to 96.95%, while random forest achieved 99.56%. Backend endpoints stayed under 10 ms median, and automated Chrome verification passed all 11 route views with zero errors. Planned work covers live hardware-in-the-loop sensor streaming, Draco model compression, and evaluation on run-to-failure bearing datasets.</p>
+      <p>This paper presented SmartFactory AI, a browser based four tier digital twin structured around ISO 23247-1 that combines WebGL 3D visualization, GLSL surface heat shaders, 2D SCADA mimics, ISO 55001 work order records, and verified signal processing code without desktop plugins. Analytical implementations of the radix 2 Cooley-Tukey FFT, Hilbert envelope demodulation, Archard/ISO 281 scaling, IEEE C57.91 Arrhenius aging, and seeded Monte Carlo sampling align documentation and software directly. On 40 CWRU recordings across three fault diameters (0.18, 0.36, and 0.53 mm) and four motor loads, adding FFT and envelope features raised unseen load logistic regression accuracy from 71.20% (RMS only) and 83.42% (time domain only) to 96.95%, while random forest achieved 99.56%. Backend endpoints stayed under 10 ms median, and automated Chrome verification passed all 11 route views with zero errors. Planned work covers live hardware in the loop sensor streaming, Draco model compression, and evaluation on run to failure bearing datasets.</p>
 
       <h2>Data and Code Availability</h2>
-      <p class="note-left">Source code, DSP routines (<span class="fn">server/engine/dspEngine.js</span>), CWRU preparation and LOLO-CV scripts (<span class="fn">scripts/prepare_and_validate_cwru.py</span>), benchmark runners, SHA-256 hashes, and JSON results are available at <span class="fn">https://github.com/varghesegt/final-year</span>. Raw CWRU <span class="fn">.mat</span> files are hosted by Case Western Reserve University [13].</p>
+      <p class="note-left">Source code, DSP routines (<span class="fn">server/engine/dspEngine.js</span>), CWRU preparation and LOLO CV scripts (<span class="fn">scripts/prepare_and_validate_cwru.py</span>), benchmark runners, SHA-256 hashes, and JSON results are available at <span class="fn">https://github.com/varghesegt/final-year</span>. Raw CWRU <span class="fn">.mat</span> files are hosted by Case Western Reserve University [3].</p>
     </div>
   </div>
   <div class="running-ftr">6</div>
@@ -685,13 +685,13 @@
 <!-- ==================== PAGE 7 ==================== -->
 <section class="sheet">
   <div class="running-hdr">
-    <span class="rh-left">SmartFactory AI: Browser-Based Digital Twin and Bearing Diagnostics</span>
+    <span class="rh-left">SmartFactory AI: Browser Based Digital Twin and Bearing Diagnostics</span>
     <span class="rh-right">Varghese G T et al.</span>
   </div>
 
   <div class="band top">
     <div class="tbl-wrap" style="margin:0;">
-      <div class="tbl-cap"><strong>Table V</strong>Appendix: Representative CWRU Drive-End Recording Provenance (Normal 0–3 HP and Faulted 0 HP Subset)</div>
+      <div class="tbl-cap"><strong>Table V</strong>Appendix: Representative CWRU Drive End Recording Provenance (Normal 0 to 3 HP and Faulted 0 HP Subset)</div>
       <table>
         <thead>
           <tr>
@@ -723,7 +723,7 @@
           <tr><td class="ctr">234</td><td>OR021</td><td class="ctr">0.021 in</td><td class="ctr">0 HP</td><td class="num">1796</td><td class="ctr">12 kHz</td><td class="num">29</td><td class="num">21.01</td><td class="num">0.5832</td><td class="ctr"><span class="fn">ebcbdb96612e</span></td></tr>
         </tbody>
       </table>
-      <div class="tbl-note">Full 40-file manifest including 1, 2, and 3 HP faulted records (106–108, 119–121, 131–133, 170–172, 186–188, 198–200, 210–212, 223–225, 235–237) and complete SHA-256 digests are recorded in <span class="fn">benchmarks/cwru_validation_results.json</span>. Note record 197 (OR014) has lower full-record RMS (0.1007 g) than ball and inner-race faults at the same load.</div>
+      <div class="tbl-note">Full 40 file manifest including 1, 2, and 3 HP faulted records (106 to 108, 119 to 121, 131 to 133, 170 to 172, 186 to 188, 198 to 200, 210 to 212, 223 to 225, 235 to 237) and complete SHA-256 digests are recorded in <span class="fn">benchmarks/cwru_validation_results.json</span>. Note record 197 (OR014) has lower full record RMS (0.1007 g) than ball and inner race faults at the same load.</div>
     </div>
   </div>
 
@@ -732,23 +732,23 @@
       <h2 class="first" style="text-align:left;">References</h2>
       <ol class="refs" style="font-size:7.65pt; line-height:1.22;">
         <li style="margin-bottom:3pt;">[1] M. Grieves and J. Vickers, “Digital twin: Mitigating unpredictable, undesirable emergent behavior in complex systems,” in <i>Transdisciplinary Perspectives on Complex Systems</i>. Cham, Switzerland: Springer, 2017, pp. 85–113, doi: 10.1007/978-3-319-38756-7_4.</li>
-        <li style="margin-bottom:3pt;">[2] <i>Automation Systems and Integration—Digital Twin Framework for Manufacturing—Part 1: Overview and General Principles</i>, ISO Standard 23247-1:2021, 2021.</li>
-        <li style="margin-bottom:3pt;">[3] T. Zonta, C. A. da Costa, R. da Rosa Righi, M. J. de Lima, E. S. da Trindade, and G. P. Li, “Predictive maintenance in Industry 4.0: A systematic literature review,” <i>Comput. Ind. Eng.</i>, vol. 150, Art. no. 106889, 2020, doi: 10.1016/j.cie.2020.106889.</li>
-        <li style="margin-bottom:3pt;">[4] R. B. Randall and J. Antoni, “Rolling element bearing diagnostics—A tutorial,” <i>Mech. Syst. Signal Process.</i>, vol. 25, no. 2, pp. 485–520, Feb. 2011, doi: 10.1016/j.ymssp.2010.07.017.</li>
-        <li style="margin-bottom:3pt;">[5] W. A. Smith and R. B. Randall, “Rolling element bearing diagnostics using the Case Western Reserve University data: A benchmark study,” <i>Mech. Syst. Signal Process.</i>, vols. 64–65, pp. 100–131, Dec. 2015, doi: 10.1016/j.ymssp.2015.04.021.</li>
-        <li style="margin-bottom:3pt;">[6] <i>Mechanical Vibration—Evaluation of Machine Vibration by Measurements on Non-Rotating Parts—Part 3: Industrial Machines With Nominal Power Above 15 kW and Nominal Speeds Between 120 r/min and 15 000 r/min When Measured In Situ</i>, ISO Standard 10816-3:2009, 2009.</li>
-        <li style="margin-bottom:3pt;">[7] <i>Rolling Bearings—Dynamic Load Ratings and Rating Life</i>, ISO Standard 281:2007, 2007.</li>
-        <li style="margin-bottom:3pt;">[8] J. F. Archard, “Contact and rubbing of flat surfaces,” <i>J. Appl. Phys.</i>, vol. 24, no. 8, pp. 981–988, Aug. 1953, doi: 10.1063/1.1721448.</li>
+        <li style="margin-bottom:3pt;">[2] <i>Automation Systems and Integration: Digital Twin Framework for Manufacturing, Part 1: Overview and General Principles</i>, ISO Standard 23247-1:2021, 2021.</li>
+        <li style="margin-bottom:3pt;">[3] Case Western Reserve University Bearing Data Center, “Seeded fault test data,” [Online]. Available: https://engineering.case.edu/bearingdatacenter</li>
+        <li style="margin-bottom:3pt;">[4] T. Zonta, C. A. da Costa, R. da Rosa Righi, M. J. de Lima, E. S. da Trindade, and G. P. Li, “Predictive maintenance in Industry 4.0: A systematic literature review,” <i>Comput. Ind. Eng.</i>, vol. 150, Art. no. 106889, 2020, doi: 10.1016/j.cie.2020.106889.</li>
+        <li style="margin-bottom:3pt;">[5] G. Shao, “Manufacturing digital twin standards,” in <i>Proc. Int. Conf. Eng. Digital Twins (EDTconf)</i>, National Institute of Standards and Technology (NIST), 2024.</li>
+        <li style="margin-bottom:3pt;">[6] <i>Asset Management: Management Systems: Requirements</i>, ISO Standard 55001:2014, 2014.</li>
+        <li style="margin-bottom:3pt;">[7] R. B. Randall and J. Antoni, “Rolling element bearing diagnostics: A tutorial,” <i>Mech. Syst. Signal Process.</i>, vol. 25, no. 2, pp. 485–520, Feb. 2011, doi: 10.1016/j.ymssp.2010.07.017.</li>
+        <li style="margin-bottom:3pt;">[8] W. A. Smith and R. B. Randall, “Rolling element bearing diagnostics using the Case Western Reserve University data: A benchmark study,” <i>Mech. Syst. Signal Process.</i>, vols. 64–65, pp. 100–131, Dec. 2015, doi: 10.1016/j.ymssp.2015.04.021.</li>
       </ol>
     </div>
 
     <div class="col">
       <ol class="refs" style="font-size:7.65pt; line-height:1.22; margin-top:14pt;">
-        <li style="margin-bottom:3pt;">[9] W. Weibull, “A statistical distribution function of wide applicability,” <i>J. Appl. Mech.</i>, vol. 18, no. 3, pp. 293–297, Sep. 1951.</li>
-        <li style="margin-bottom:3pt;">[10] <i>IEEE Guide for Loading Mineral-Oil-Immersed Transformers and Step-Voltage Regulators</i>, IEEE Std C57.91-2011, 2012, doi: 10.1109/IEEESTD.2012.6166928.</li>
-        <li style="margin-bottom:3pt;">[11] <i>Asset Management—Management Systems—Requirements</i>, ISO Standard 55001:2014, 2014.</li>
-        <li style="margin-bottom:3pt;">[12] G. Shao, “Manufacturing digital twin standards,” in <i>Proc. Int. Conf. Eng. Digital Twins (EDTconf)</i>, National Institute of Standards and Technology (NIST), 2024.</li>
-        <li style="margin-bottom:3pt;">[13] Case Western Reserve University Bearing Data Center, “Seeded fault test data,” [Online]. Available: https://engineering.case.edu/bearingdatacenter</li>
+        <li style="margin-bottom:3pt;">[9] <i>Mechanical Vibration: Evaluation of Machine Vibration by Measurements on Non-Rotating Parts, Part 3: Industrial Machines With Nominal Power Above 15 kW and Nominal Speeds Between 120 r/min and 15 000 r/min When Measured In Situ</i>, ISO Standard 10816-3:2009, 2009.</li>
+        <li style="margin-bottom:3pt;">[10] J. F. Archard, “Contact and rubbing of flat surfaces,” <i>J. Appl. Phys.</i>, vol. 24, no. 8, pp. 981–988, Aug. 1953, doi: 10.1063/1.1721448.</li>
+        <li style="margin-bottom:3pt;">[11] <i>Rolling Bearings: Dynamic Load Ratings and Rating Life</i>, ISO Standard 281:2007, 2007.</li>
+        <li style="margin-bottom:3pt;">[12] <i>IEEE Guide for Loading Mineral-Oil-Immersed Transformers and Step-Voltage Regulators</i>, IEEE Std C57.91-2011, 2012, doi: 10.1109/IEEESTD.2012.6166928.</li>
+        <li style="margin-bottom:3pt;">[13] W. Weibull, “A statistical distribution function of wide applicability,” <i>J. Appl. Mech.</i>, vol. 18, no. 3, pp. 293–297, Sep. 1951.</li>
       </ol>
 
       <h2 style="text-align:left; margin-top:12pt;">Declarations</h2>
@@ -758,7 +758,7 @@
       <p class="note-left" style="font-size:7.75pt; line-height:1.24; margin-bottom:3.5pt;"><b>CRediT Contributions:</b> <i>Varghese G T</i>: Conceptualization, software architecture, DSP and CWRU validation, writing. <i>Mugilan S</i>: 3D CAD assets, GLSL shaders, SCADA UI. <i>Swasthi K</i>: Reliability modeling, benchmark data curation, visualization. <i>Abinesh T</i>: Functional testing, verification scripts, editing. <i>B. Veluchamy</i>: Supervision, technical review, project guidance.</p>
 
       <h2 style="text-align:left; margin-top:10pt;">Acknowledgment</h2>
-      <p class="note-left" style="font-size:7.75pt; line-height:1.24;">The authors thank the Department of Mechanical Engineering, K. Ramakrishnan College of Engineering (Autonomous), Samayapuram, for academic guidance, and the Case Western Reserve University Bearing Data Center for maintaining open access to the bearing fault recordings [13].</p>
+      <p class="note-left" style="font-size:7.75pt; line-height:1.24;">The authors thank the Department of Mechanical Engineering, K. Ramakrishnan College of Engineering (Autonomous), Samayapuram, for academic guidance, and the Case Western Reserve University Bearing Data Center for maintaining open access to the bearing fault recordings [3].</p>
     </div>
   </div>
   <div class="running-ftr">7</div>
